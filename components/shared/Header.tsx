@@ -1,624 +1,169 @@
 "use client";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+
 import { useCart } from "@/contexts/CartContext";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { useAuth } from "@/hooks/useAuth";
-import { useCategories } from "@/hooks/useShopData";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
-import { useWishlist } from "@/hooks/useWishlist";
-import {
-  ChevronDown,
-  ChevronRight,
-  Heart,
-  Home,
-  LogOut,
-  Menu,
-  MessageCircle,
-  PackageCheck,
-  Search,
-  ShoppingBag,
-  ShoppingBasket,
-  User,
-  X
-} from "lucide-react";
+import { Search, ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 
 export function Header() {
   const { totalItems } = useCart();
-  const { wishlistCount } = useWishlist();
   const { t } = useSiteSettings();
-  const { data: storeSettings, isLoading: isSettingsLoading } = useStoreSettings();
-  const { data: categories = [] } = useCategories();
-  const { user, signOut, isAdmin, isStaff } = useAuth();
+  const { data: storeSettings, isLoading: isSettingsLoading } =
+    useStoreSettings();
+  const { user } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
 
   const [searchVal, setSearchVal] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<{ name: string; slug: string } | null>(null);
-  const [isScrolled, setIsScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   const storeName = storeSettings?.store_name || "LO";
   const storeLogo = storeSettings?.store_logo || "";
   const whatsappNumber = storeSettings?.whatsapp_number || "";
 
-  const activeCategories = useMemo(() => {
-    const headerCategoriesString = storeSettings?.header_categories || "";
-    const headerCategoriesSlugs = headerCategoriesString
-      ? headerCategoriesString.split(",").map((s: string) => s.trim()).filter(Boolean)
-      : [];
-
-    return categories
-      .filter((cat: any) => cat.is_active !== false)
-      .filter((cat: any) => {
-        if (headerCategoriesSlugs.length > 0) {
-          return headerCategoriesSlugs.includes(cat.slug);
-        }
-        return true;
-      })
-      .sort((a: any, b: any) => {
-        if (headerCategoriesSlugs.length > 0) {
-          const indexA = headerCategoriesSlugs.indexOf(a.slug);
-          const indexB = headerCategoriesSlugs.indexOf(b.slug);
-          return indexA - indexB;
-        }
-        return 0;
-      })
-      .map((cat: any) => ({
-        id: cat.id,
-        name: cat.name,
-        slug: cat.slug,
-        image: cat.image,
-        href: `/shop?category=${cat.slug}`,
-      }))
-      .slice(0, 8);
-  }, [categories, storeSettings?.header_categories]);
-
-  const navigation = useMemo(
-    () => [
-      { name: "HOME", href: "/" },
-      { name: "Shop", href: "/shop" },
-      ...activeCategories,
-      { name: "Track Order", href: "/track-order" },
-    ],
-    [activeCategories],
-  );
-
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const queryParts = [];
     if (searchVal.trim()) {
-      queryParts.push(`search=${encodeURIComponent(searchVal.trim())}`);
-    }
-    if (selectedCategory) {
-      queryParts.push(`category=${encodeURIComponent(selectedCategory.slug)}`);
-    }
-    if (queryParts.length > 0) {
-      router.push(`/shop?${queryParts.join("&")}`);
+      router.push(`/shop?search=${encodeURIComponent(searchVal.trim())}`);
       setSearchVal("");
-      setSelectedCategory(null);
     } else {
       router.push("/shop");
     }
   };
 
   return (
-    <header
-      className={`relative md:sticky top-0 z-50 w-full transition-all duration-300 bg-background/95 backdrop-blur-md border-b border-border/20 ${isScrolled ? "shadow-md" : ""
-        }`}
-    >
-      {/* Main Header Container */}
-      <div className={`w-full transition-all duration-300 ${isScrolled ? "py-2" : "py-2.5 md:py-3"}`}>
-        <div className="container-shop">
-          <div className="flex items-center justify-between gap-2 md:gap-8">
-            {/* Mobile Menu Drawer Trigger (Left on Mobile, Hidden on Desktop) */}
-            <div className="md:hidden flex-1 flex justify-start">
-              <Sheet>
-                <SheetTrigger asChild className="md:hidden">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-10 w-10 hover:bg-secondary rounded-xl transition-colors cursor-pointer"
-                    aria-label="Open menu"
-                  >
-                    <Menu className="h-6.5 w-6.5 text-foreground" />
-                  </Button>
-                </SheetTrigger>
-                <SheetContent side="left" className="w-[85vw] max-w-xs bg-background p-0 border-r border-border/60">
-                  <div className="flex flex-col h-full">
-                    {/* Drawer Header */}
-                    <div className="p-5 border-b border-border/60 bg-secondary/30 flex items-center justify-between">
-                      <Link href="/" className="flex items-center gap-2">
-                        {isSettingsLoading ? (
-                          <div className="w-32 h-12 bg-muted/65 animate-pulse rounded-xl" />
-                        ) : storeLogo ? (
-                          <Image
-                            src={storeLogo}
-                            alt={storeName}
-                            height={48}
-                            width={200}
-                            style={{ width: "auto" }}
-                            className="h-12 w-auto object-contain rounded-xl"
-                          />
-                        ) : (
-                          <span className="text-xl font-black tracking-tight text-foreground">{storeName}</span>
-                        )}
-                      </Link>
-                    </div>
+    <header className="border-b border-border/20 bg-background/95 backdrop-blur-md sticky top-0 z-50">
+      <div className="container-shop px-4 py-3">
+        <div className="flex items-center justify-between gap-4">
+          {/* Logo (Left) */}
+          <div className="flex-shrink-0">
+            <Link href="/" className="flex items-center group">
+              {isSettingsLoading ? (
+                <div className="w-32 h-10 bg-muted/65 animate-pulse rounded-xl" />
+              ) : storeLogo ? (
+                <Image
+                  src={storeLogo}
+                  alt={storeName}
+                  height={40}
+                  width={140}
+                  style={{ width: "auto" }}
+                  className="h-10 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
+                />
+              ) : (
+                <span className="text-2xl font-black tracking-tight text-foreground">
+                  {storeName}
+                </span>
+              )}
+            </Link>
+          </div>
 
-                    {/* Drawer Content Body */}
-                    <div className="flex-1 overflow-y-auto p-4 space-y-6">
-                      {/* Quick Navigation Cards */}
-                      <div className="grid grid-cols-2 gap-2">
-                        <SheetClose asChild>
-                          <Link href="/shop" className="flex items-center gap-2 p-3 bg-secondary/50 rounded-xl hover:bg-accent/10 hover:text-accent transition-all text-xs font-bold border border-border/40">
-                            <ShoppingBag className="h-4 w-4 text-accent" />
-                            <span>Shop All</span>
-                          </Link>
-                        </SheetClose>
+          {/* Simple Nav Links */}
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-foreground/80">
+            <Link
+              href="/"
+              className={`px-2 py-1.5 rounded-md transition-colors ${
+                pathname === "/"
+                  ? "bg-accent text-accent-foreground font-bold"
+                  : "hover:text-foreground hover:bg-secondary/40"
+              }`}
+            >
+              Home
+            </Link>
+            <Link
+              href="/shop"
+              className={`px-2 py-1.5 rounded-md transition-colors ${
+                pathname === "/shop"
+                  ? "bg-accent text-accent-foreground font-bold"
+                  : "hover:text-foreground hover:bg-secondary/40"
+              }`}
+            >
+              Shop
+            </Link>
+          </nav>
 
-                        <SheetClose asChild>
-                          <Link href="/wishlist" className="flex items-center gap-2 p-3 bg-secondary/50 rounded-xl hover:bg-accent/10 hover:text-accent transition-all text-xs font-bold border border-border/40 justify-between">
-                            <div className="flex items-center gap-2">
-                              <Heart className="h-4 w-4 text-rose-500" />
-                              <span>Wishlist</span>
-                            </div>
-                            {wishlistCount > 0 && (
-                              <span className="bg-rose-500 text-white text-[10px] px-1.5 py-0.2 rounded-full font-bold">
-                                {wishlistCount}
-                              </span>
-                            )}
-                          </Link>
-                        </SheetClose>
-                      </div>
-
-                      {/* Primary Nav Links */}
-                      <div className="space-y-1">
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground px-2">Navigation</span>
-                        <nav className="flex flex-col gap-1 pt-1">
-                          <SheetClose asChild>
-                            <Link href="/" className={`flex items-center justify-between p-2.5 rounded-xl text-sm font-bold transition-all ${pathname === "/" ? "bg-accent/10 text-accent" : "text-foreground hover:bg-secondary"}`}>
-                              <div className="flex items-center gap-2.5">
-                                <Home className="h-4 w-4" />
-                                <span>Home</span>
-                              </div>
-                              <ChevronRight className="h-4 w-4 text-muted-foreground/60" />
-                            </Link>
-                          </SheetClose>
-
-                          <SheetClose asChild>
-                            <Link href="/shop" className={`flex items-center justify-between p-2.5 rounded-xl text-sm font-bold transition-all ${pathname === "/shop" ? "bg-accent/10 text-accent" : "text-foreground hover:bg-secondary"}`}>
-                              <div className="flex items-center gap-2.5">
-                                <ShoppingBag className="h-4 w-4" />
-                                <span>All Products</span>
-                              </div>
-                              <ChevronRight className="h-4 w-4 text-muted-foreground/60" />
-                            </Link>
-                          </SheetClose>
-
-                          <SheetClose asChild>
-                            <Link href="/track-order" className={`flex items-center justify-between p-2.5 rounded-xl text-sm font-bold transition-all ${pathname === "/track-order" ? "bg-accent/10 text-accent" : "text-foreground hover:bg-secondary"}`}>
-                              <div className="flex items-center gap-2.5">
-                                <PackageCheck className="h-4 w-4" />
-                                <span>Track Order</span>
-                              </div>
-                              <ChevronRight className="h-4 w-4 text-muted-foreground/60" />
-                            </Link>
-                          </SheetClose>
-                        </nav>
-                      </div>
-
-                      {/* Categories List */}
-                      {activeCategories.length > 0 && (
-                        <div className="space-y-1">
-                          <span className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground px-2">Categories</span>
-                          <nav className="flex flex-col gap-1 pt-1">
-                            {activeCategories.map((cat) => (
-                              <SheetClose key={cat.id} asChild>
-                                <Link
-                                  href={cat.href}
-                                  className={`flex items-center justify-between p-2.5 rounded-xl text-xs font-bold transition-all ${pathname.includes(cat.slug) ? "bg-accent text-accent-foreground" : "text-foreground/90 hover:bg-secondary"
-                                    }`}
-                                >
-                                  <span>{cat.name}</span>
-                                  <ChevronRight className="h-3.5 w-3.5 opacity-60" />
-                                </Link>
-                              </SheetClose>
-                            ))}
-                          </nav>
-                        </div>
-                      )}
-
-                      {/* WhatsApp Help Banner */}
-                      {whatsappNumber && (
-                        <a
-                          href={`https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-3 p-3 bg-[#25D366]/10 text-[#25D366] rounded-xl border border-[#25D366]/20 font-bold text-xs hover:bg-[#25D366]/20 transition-all"
-                        >
-                          <MessageCircle className="h-5 w-5 fill-[#25D366] text-white shrink-0" />
-                          <div>
-                            <p className="leading-tight">Need Help?</p>
-                            <p className="text-[10px] opacity-80 leading-tight">Chat on WhatsApp</p>
-                          </div>
-                        </a>
-                      )}
-                    </div>
-
-                    {/* Drawer Footer Account CTA */}
-                    <div className="p-4 border-t border-border/60 bg-secondary/20">
-                      {user ? (
-                        <div className="flex items-center justify-between w-full">
-                          {isAdmin || isStaff ? (
-                            <SheetClose asChild>
-                              <Link href="/admin" className="flex items-center gap-2 text-xs font-bold text-foreground hover:text-accent">
-                                <User className="h-4 w-4" />
-                                <span>Admin Panel</span>
-                              </Link>
-                            </SheetClose>
-                          ) : (
-                            <div className="flex flex-col gap-1 text-left">
-                              <SheetClose asChild>
-                                <Link href="/admin" className="flex items-center gap-2 text-xs font-bold text-foreground hover:text-accent">
-                                  <User className="h-4 w-4 text-accent shrink-0" />
-                                  <span>My Dashboard</span>
-                                </Link>
-                              </SheetClose>
-                              <span className="text-[10px] text-muted-foreground ml-6 truncate max-w-[120px]">{user.email}</span>
-                            </div>
-                          )}
-                          <Button variant="ghost" size="sm" onClick={() => signOut()} className="h-8 text-xs text-destructive hover:bg-destructive/10 gap-1 cursor-pointer ml-auto">
-                            <LogOut className="h-3.5 w-3.5" />
-                            Logout
-                          </Button>
-                        </div>
-                      ) : (
-                        <SheetClose asChild>
-                          <Link href="/admin/login" className="flex items-center justify-center gap-2 w-full py-2.5 bg-accent text-accent-foreground rounded-xl font-extrabold text-xs shadow-xs hover:bg-accent/90 transition-all">
-                            <User className="h-4 w-4" />
-                            <span>Login / Register</span>
-                          </Link>
-                        </SheetClose>
-                      )}
-                    </div>
-                  </div>
-                </SheetContent>
-              </Sheet>
-            </div>
-
-            {/* Store Logo (Centered on Mobile, Left-aligned on Desktop) */}
-            <div className="flex-1 md:flex-initial flex justify-center md:justify-start shrink-0">
-              <Link href="/" className="flex items-center group">
-                {isSettingsLoading ? (
-                  <div className="w-32 h-10 sm:h-12 md:h-14 bg-muted/65 animate-pulse rounded-xl" />
-                ) : storeLogo ? (
-                  <div className="relative overflow-hidden transition-transform duration-300 group-hover:scale-105">
-                    <Image
-                      src={storeLogo}
-                      alt={storeName}
-                      height={56}
-                      width={200}
-                      style={{ width: "auto" }}
-                      className="h-10 sm:h-12 md:h-14 w-auto object-contain rounded-md"
-                    />
-                  </div>
-                ) : (
-                  <span className="text-lg sm:text-xl md:text-2xl font-black tracking-tight text-foreground">
-                    {storeName}
-                  </span>
-                )}
-              </Link>
-            </div>
-
-            {/* Desktop Wide Search Bar */}
+          {/* Center Search Bar */}
+          <div className="hidden md:flex-1 max-w-2xl">
             <form
               onSubmit={handleSearchSubmit}
-              className="hidden md:flex items-center flex-1 max-w-xl border border-border/80 rounded-xl bg-background overflow-hidden relative shadow-2xs focus-within:border-accent"
+              className="flex items-center border border-border/80 rounded-xl bg-background/80 backdrop-blur-sm focus-within:border-accent focus-within:shadow-lg transition-all"
             >
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors shrink-0 outline-none border-none select-none cursor-pointer"
-                  >
-                    <span className="truncate max-w-[100px]">
-                      {selectedCategory ? selectedCategory.name : "All Categories"}
-                    </span>
-                    <ChevronDown className="h-3 w-3 shrink-0" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-48 max-h-60 overflow-y-auto bg-popover border border-border rounded-xl shadow-md z-50 p-1">
-                  <DropdownMenuItem
-                    onClick={() => {
-                      setSelectedCategory(null);
-                      if (searchVal.trim()) {
-                        router.push(`/shop?search=${encodeURIComponent(searchVal.trim())}`);
-                      } else {
-                        router.push(`/shop`);
-                      }
-                    }}
-                    className="rounded-lg cursor-pointer transition-colors px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted"
-                  >
-                    All Categories
-                  </DropdownMenuItem>
-                  {categories.map((cat: any) => (
-                    <DropdownMenuItem
-                      key={cat.id}
-                      onClick={() => {
-                        setSelectedCategory({ name: cat.name, slug: cat.slug });
-                        const query = searchVal.trim()
-                          ? `/shop?category=${cat.slug}&search=${encodeURIComponent(searchVal.trim())}`
-                          : `/shop?category=${cat.slug}`;
-                        router.push(query);
-                      }}
-                      className="rounded-lg cursor-pointer transition-colors px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted"
-                    >
-                      {cat.name}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              <span className="h-5 w-[1px] bg-border/80 shrink-0" />
-
+              <Search className="h-4 w-4 text-muted-foreground ml-3" />
               <input
                 type="search"
-                placeholder={t("nav.searchProducts")}
+                placeholder={t("nav.searchProducts") || "অনুসন্ধান..."}
                 value={searchVal}
                 onChange={(e) => setSearchVal(e.target.value)}
-                className="w-full py-2 pl-3 pr-10 text-sm bg-transparent outline-none border-none placeholder-muted-foreground"
+                className="w-full bg-transparent border-none outline-none px-4 py-2 text-sm text-foreground placeholder-text-muted-foreground"
               />
-              {searchVal && (
-                <button
-                  type="button"
-                  onClick={() => setSearchVal("")}
-                  className="absolute right-14 top-1/2 -translate-y-1/2 p-0.5 rounded-full hover:bg-muted text-muted-foreground transition-colors cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
               <button
                 type="submit"
-                className="bg-accent text-accent-foreground p-2.5 px-5 hover:bg-accent/90 transition-colors flex items-center justify-center shrink-0 border-l border-border/10 cursor-pointer"
+                className="bg-accent text-accent-foreground px-5 py-2 rounded-r-xl font-medium hover:bg-accent/90 transition-colors"
               >
-                <Search className="h-4 w-4" />
+                Search
               </button>
             </form>
-
-            {/* Right Actions & Account Status Info */}
-            <div className="flex-1 md:flex-initial flex items-center gap-2.5 sm:gap-4 md:gap-6 justify-end shrink-0 select-none">
-              {/* Wishlist Heart Icon */}
-              <Link
-                href="/wishlist"
-                className="hidden md:flex relative items-center justify-center h-9 w-9 rounded-xl hover:bg-secondary text-foreground hover:text-accent transition-colors cursor-pointer"
-                title="Wishlist"
-              >
-                <Heart className="h-5.5 w-5.5 sm:h-6 sm:w-6" />
-                {wishlistCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 sm:h-4.5 sm:w-4.5 items-center justify-center rounded-full bg-rose-500 text-[9px] font-bold text-white shadow-xs">
-                    {wishlistCount}
-                  </span>
-                )}
-              </Link>
-
-              {/* Cart Icon */}
-              <Link
-                href="/cart"
-                className="relative flex items-center justify-center h-9 w-9 rounded-xl hover:bg-secondary text-foreground hover:text-accent transition-colors cursor-pointer"
-                title="Cart"
-              >
-                <ShoppingBasket className="h-5.5 w-5.5 sm:h-6 sm:w-6" />
-                {totalItems > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 sm:h-4.5 sm:w-4.5 items-center justify-center rounded-full bg-accent text-[9px] font-bold text-accent-foreground shadow-xs animate-pulse">
-                    {totalItems}
-                  </span>
-                )}
-              </Link>
-
-              {/* Account button: Compact icon on mobile, Full text on desktop */}
-              <div className="hidden md:block shrink-0">
-                {user ? (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <button className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-secondary text-foreground hover:text-accent transition-all group shrink-0 outline-none border-none bg-transparent select-none cursor-pointer">
-                        <User className="h-5.5 w-5.5 sm:h-6 sm:w-6 text-foreground group-hover:text-accent transition-colors" />
-                        <div className="hidden md:flex flex-col text-left">
-                          <span className="text-xs md:text-sm font-bold text-foreground group-hover:text-accent transition-colors leading-tight">
-                            Account
-                          </span>
-                          <span className="text-[10px] font-medium text-accent leading-tight">
-                            {isAdmin || isStaff ? "Admin Panel" : "Customer Account"}
-                          </span>
-                        </div>
-                      </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-52 bg-popover border border-border rounded-xl shadow-md z-50 p-1">
-                      <div className="px-3 py-2 border-b border-border/40 text-left">
-                        <p className="text-[10px] text-muted-foreground leading-none font-bold uppercase">Logged in as</p>
-                        <p className="text-xs font-semibold text-foreground truncate mt-1" title={user.email}>{user.email}</p>
-                      </div>
-                      {(isAdmin || isStaff) ? (
-                        <DropdownMenuItem asChild>
-                          <Link
-                            href="/admin"
-                            className="w-full flex items-center gap-2 rounded-lg cursor-pointer transition-colors px-3 py-2 text-xs font-bold text-foreground hover:bg-muted"
-                          >
-                            <User className="h-3.5 w-3.5" />
-                            <span>Admin Panel</span>
-                          </Link>
-                        </DropdownMenuItem>
-                      ) : (
-                        <DropdownMenuItem asChild>
-                          <Link
-                            href="/admin"
-                            className="w-full flex items-center gap-2 rounded-lg cursor-pointer transition-colors px-3 py-2 text-xs font-bold text-foreground hover:bg-muted"
-                          >
-                            <User className="h-3.5 w-3.5" />
-                            <span>My Dashboard</span>
-                          </Link>
-                        </DropdownMenuItem>
-                      )}
-                      <DropdownMenuItem
-                        onClick={() => signOut()}
-                        className="rounded-lg cursor-pointer transition-colors px-3 py-2 text-xs font-bold text-destructive hover:bg-destructive/10 hover:text-destructive flex items-center gap-2"
-                      >
-                        <LogOut className="h-3.5 w-3.5" />
-                        <span>Logout</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                ) : (
-                  <Link
-                    href="/admin/login"
-                    className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-secondary text-foreground hover:text-accent transition-all group shrink-0"
-                  >
-                    <User className="h-5.5 w-5.5 sm:h-6 sm:w-6 text-foreground group-hover:text-accent transition-colors" />
-                    <div className="hidden md:flex flex-col text-left">
-                      <span className="text-xs md:text-sm font-bold text-foreground group-hover:text-accent transition-colors leading-tight">
-                        Account
-                      </span>
-                      <span className="text-[10px] font-medium text-accent leading-tight">
-                        Register or Login
-                      </span>
-                    </div>
-                  </Link>
-                )}
-              </div>
-            </div>
           </div>
 
-          {/* Mobile Search Row - Ultra-smooth grid collapse on scroll */}
-          <div
-            className={`md:hidden grid transition-all duration-300 ease-in-out ${isScrolled
-              ? "grid-rows-[0fr] opacity-0 pointer-events-none"
-              : "grid-rows-[1fr] opacity-100 mt-2 pt-2 border-t border-border/60"
-              }`}
-          >
-            <div className="overflow-hidden">
-              <form onSubmit={handleSearchSubmit} className="flex items-center gap-1.5 bg-muted/40 rounded-xl border border-border/50 p-1 focus-within:border-accent focus-within:bg-background transition-all">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      type="button"
-                      className="flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-extrabold text-foreground/80 bg-background/80 rounded-lg shrink-0 border border-border/80 cursor-pointer"
-                    >
-                      <span className="truncate max-w-[85px]">
-                        {selectedCategory ? selectedCategory.name : "All"}
-                      </span>
-                      <ChevronDown className="h-3 w-3 shrink-0" />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="w-44 max-h-56 overflow-y-auto bg-popover border border-border rounded-xl shadow-md z-50 p-1">
-                    <DropdownMenuItem
-                      onClick={() => {
-                        setSelectedCategory(null);
-                        if (searchVal.trim()) {
-                          router.push(`/shop?search=${encodeURIComponent(searchVal.trim())}`);
-                        } else {
-                          router.push(`/shop`);
-                        }
-                      }}
-                      className="rounded-lg cursor-pointer text-xs font-bold"
-                    >
-                      All Categories
-                    </DropdownMenuItem>
-                    {categories.map((cat: any) => (
-                      <DropdownMenuItem
-                        key={cat.id}
-                        onClick={() => {
-                          setSelectedCategory({ name: cat.name, slug: cat.slug });
-                          const query = searchVal.trim()
-                            ? `/shop?category=${cat.slug}&search=${encodeURIComponent(searchVal.trim())}`
-                            : `/shop?category=${cat.slug}`;
-                          router.push(query);
-                        }}
-                        className="rounded-lg cursor-pointer text-xs font-bold"
-                      >
-                        {cat.name}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-
-                <div className="relative flex-1 flex items-center">
-                  <input
-                    type="search"
-                    placeholder={t("nav.searchProducts")}
-                    value={searchVal}
-                    onChange={(e) => setSearchVal(e.target.value)}
-                    className="w-full py-1.5 pl-2 pr-7 text-xs bg-transparent outline-none border-none placeholder-muted-foreground font-medium"
-                  />
-                  {searchVal && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchVal("")}
-                      className="absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-muted text-muted-foreground transition-colors cursor-pointer"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
-
-                <button
-                  type="submit"
-                  className="bg-accent text-accent-foreground p-2 rounded-lg hover:bg-accent/90 transition-colors flex items-center justify-center shrink-0 cursor-pointer"
-                  aria-label="Search"
+          {/* Right Actions */}
+          <div className="flex items-center gap-3">
+            {/* WhatsApp */}
+            {whatsappNumber && (
+              <a
+                href={`https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="relative flex items-center justify-center h-9 w-9 rounded-xl bg-[#25D366] text-white hover:bg-[#22B55A] transition-colors cursor-pointer"
+                title="WhatsApp"
+              >
+                <svg
+                  className="h-5 w-5"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
                 >
-                  <Search className="h-3.5 w-3.5" />
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
+                  <path
+                    d="M20.543 4.36a12 12 0 0 0-3.282.405c-2.676 0-4.956 2.17-5.482 4.854a19 19 0 0 0-.31 5.595c.307 1.063.769 2.107 1.406 3.047.708 1.042 1.489 1.997 2.273 2.868 1.425 1.581 2.837 3.268 4.375 4.895.639.675 1.195 1.323 1.787 1.936a20 20 0 0 0 2.438 1.678 19 19 0 0 0 2.628 1.395c.914.442 1.842.859 2.767 1.253.896.383 1.773.782 2.678 1.133a11 11 0 0 0 2.719.691c1.113.245 2.213.366 3.304.367h.01c4.321 0 7.255-1.919 8.9-4.243a19.3 19.3 0 0 0 1.639-6.34c-.181-1.548-1-2.951-2.218-3.96a18.8 18.8 0 0 0-2.934-2.017c-1.733-.993-3.574-1.923-5.394-2.864a18 18 0 0 0-4.559-2.266c-1.532-.744-3.1-1.454-4.658-2.141-1.61-.712-3.272-1.391-4.982-2-.78-.27-1.592-.529-2.402-.784a15 15 0 0 0-2.4-.373c-.958-.261-1.95-.462-2.94-.724-.992-.263-1.99-.532-3.02-.793-.869-.218-1.753-.427-2.664-.641-.91-.217-1.836-.43-2.792-.639-.884-.2-1.774-.39-2.675-.584-.959-.19-1.937-.369-2.93-.549-.9-.161-1.81-.313-2.73-.46-.84-.142-1.692-.27-2.542-.402-.788-.122-1.576-.242-2.379-.353-.784-.102-1.573-.193-2.362-.284-.762-.082-1.52-.162-2.279-.232-.702-.06-1.4-.113-2.1-.163a23 23 0 0 0-1.933-.1c-.6-.03-1.2-.047-1.8-.06-.561-.011-1.128-.011-1.695-.02h-.009c-2.369 0-3.293.52-3.293 2.437 0 1.1.499 2.101 1.442 2.748.706.489 1.427.98 2.148 1.481 1.086.73 2.188 1.446 3.277 2.176 1.32.868 2.629 1.737 3.947 2.608a25 25 0 0 0 4.821 3.173c1.328.847 2.658 1.694 3.977 2.546a17 17 0 0 0 3.249 2.167c1.099.737 2.207 1.474 3.295 2.216a18 18 0 0 0 2.72 1.85c.886.62 1.776 1.239 2.661 1.867a16 16 0 0 0 2.523 1.761c.846.606 1.69 1.228 2.53 1.836a18 18 0 0 0 2.451 1.8c.816.611 1.632 1.225 2.443 1.837.81.607 1.621 1.226 2.422 1.838.79.599 1.59 1.19 2.37 1.789.764.582 1.52 1.171 2.272 1.749.742.572 1.481 1.141 2.202 1.717a13 13 0 0 0 2.169 1.746c.699.562 1.397 1.126 2.087 1.68a17 17 0 0 0 2.057 1.685c.66.552 1.318 1.104 1.971 1.655a19 19 0 0 0 1.95 1.636c.634.544 1.269 1.091 1.899 1.637a17 17 0 0 0 1.882 1.621c.61.532 1.228 1.066 1.831 1.596c.601.53 1.198 1.053 1.792 1.576c.579.523 1.157 1.039 1.729 1.556c.56.512 1.126 1.017 1.684 1.528c.546.508 1.09 1.005 1.63 1.515c.538.51 1.075 1.01 1.608 1.507c.516.496 1.03.994 1.544 1.486c.495.486.985.971 1.473 1.455c.487.476.974.951 1.454 1.425c.475.471.947.942 1.416 1.414c.45.45.926.926 1.37 1.369c.43.43.866.861 1.289 1.284c.42.42.84.836 1.254 1.24c.4.4.801.801 1.195 1.194c.376.375.751.749 1.123 1.12c.355.355.708.708 1.059 1.057c.334.334.668.667.997.995c.312.311.625.621.932.926c.287.286.575.57.856.852c.265.271.531.54.787.805c.24.252.481.501.715.752c.223.248.444.492.656.737c.201.229.4.465.595.698c.186.221.374.439.556.657c.171.206.341.412.497.611c.153.189.305.377.446.562c.139.178.276.354.405.534c.125.165.25.328.373.49c.109.157.218.312.324.463c.089.125.176.249.261.369c.071.106.14.213.207.315c.056.095.11.188.163.282c.046.081.091.161.134.239c.029.065.058.131.085.198c.013.032.027.064.039.097h.01c0 .02 0 .05.01.07h.01c.01.03.02.06.02.1v.01c0 .01.01.03.01.04.01.03.01.06.02.09v.01c0 .01 0 .02.01.03h.01c.01 0 .02.01.02.02.03.04.05.08.08.12.02.02.04.05.06.07l.01.01c.04.04.07.08.11.11.01.01.02.02.02.03.03.03.06.06.09.09.03.03.07.05.1.08.02.02.05.04.07.06.03.03.06.07.09.1.01.01.02.02.03.03q.135.135.27.27c.02.02.05.04.07.06.05.05.09.1.14.14.02.02.04.04.06.06.05.05.1.1.15.15.01.01.03.03.04.04.06.06.11.12.17.18.02.02.04.04.05.05.06.06.13.12.19.19.02.02.03.03.05.05.07.07.14.14.21.21.02.02.04.04.06.06.07.07.15.14.22.22.02.02.04.04.06.06.08.08.16.16.24.24q.03.03.06.06c.07.07.14.14.21.21.03.03.05.05.08.08.08.08.16.16.24.24.02.02.05.05.07.07.09.09.17.18.26.26.01.01.03.03.04.04.09.09.18.18.27.27.01.01.02.02.04.04.1.1.19.19.28.29q.03.03.06.06c.1.1.19.19.29.29.01.01.03.03.04.04.1.1.21.21.31.31q.03.03.06.06c.11.11.22.22.33.33.01.01.03.03.04.04.12.12.23.23.34.34q.03.03.06.06c.13.13.25.25.38.38q.03.03.06.06c.14.14.29.29.43.43.01.01.03.03.05.05.15.15.3.3.45.45q.03.03.06.06c.16.16.32.32.48.48q.03.03.06.06c.17.17.34.34.51.51q.03.03.06.06c.18.18.36.36.54.54q.03.03.06.06c.19.19.38.38.58.58q.03.03.06.06c.2.2.41.41.62.62q.03.03.06.06c.21.21.42.42.64.64q.03.03.06.06c.22.22.44.44.66.66q.03.03.06.06c.23.23.46.46.7.7q.03.03.06.06c.24.24.49.49.73.73q.03.03.06.06c.25.25.51.51.76.76q.03.03.06.06c.26.26.52.52.78.78q.03.03.06.06c.27.27.54.54.81.81q.03.03.06.06c.28.28.56.56.85.85q.03.03.06.06c.3.3.59.59.89.89q.03.03.06.06c.32.32.64.64.96.96q.03.03.06.06c.33.33.67.67 1 1q.03.03.06.06c.35.35.69.69 1.04 1.04q.03.03.06.06c.36.36.72.72 1.08 1.08q.03.03.06.06c.38.38.75.75 1.13 1.13q.03.03.06.06c.39.39.78.78 1.17 1.17q.03.03.06.06c.41.41.81.81 1.22 1.22q.03.03.06.06c.42.42.84.84 1.26 1.26q.03.03.06.06c.44.44.88.88 1.32 1.32q.03.03.06.06c.45.45.9.9 1.35 1.35q.03.03.06.06c.47.47.93.93 1.4 1.4q.03.03.06.06c.48.48.96.96 1.44 1.44q.03.03.06.06c.5.5 1 1 1.5 1.5q.03.03.06.06c.52.52 1.03 1.03 1.55 1.55q.03.03.06.06c.53.53 1.06 1.06 1.59 1.59q.03.03.06.06c.55.55 1.09 1.09 1.64 1.64q.03.03.06.06c.57.57 1.13 1.13 1.7 1.7q.03.03.06.06c.58.58 1.16 1.16 1.74 1.74q.03.03.06.06c.6.6 1.2 1.2 1.8 1.8q.03.03.06.06c.62.62 1.24 1.24 1.86 1.86q.03.03.06.06c.63.63 1.27 1.27 1.9 1.9q.03.03.06.06c.65.65 1.3 1.3 1.95 1.95q.03.03.06.06c.66.66 1.33 1.33 2 2q.03.03.06.06c.68.68 1.35 1.35 2.03 2.03q.03.03.06.06c.7.7 1.39 1.39 2.09 2.09q.03.03.06.06c.72.72 1.43 1.43 2.15 2.15q.03.03.06.06c.73.73 1.46 1.46 2.19 2.19q.03.03.06.06c.75.75 1.5 1.5 2.25 2.25q.03.03.06.06c.76.76 1.53 1.53 2.3 2.3q.03.03.06.06c.78.78 1.56 1.56 2.34 2.34q.03.03.06.06c.8.8 1.6 1.6 2.4 2.4q.03.03.06.06c.81.81 1.63 1.63 2.44 2.44q.03.03.06.06c.83.83 1.66 1.66 2.49 2.49q.03.03.06.06c.85.85 1.7 1.7 2.55 2.55q.03.03.06.06c.86.86 1.72 1.72 2.58 2.58q.03.03.06.06c.88.88 1.75 1.75 2.63 2.63q.03.03.06.06c.9.9 1.8 1.8 2.7 2.7q.03.03.06.06c.91.91 1.82 1.82 2.73 2.73q.03.03.06.06c.93.93 1.85 1.85 2.78 2.78q.03.03.06.06c.95.95 1.9 1.9 2.85 2.85q.03.03.06.06c.96.96 1.93 1.93 2.89 2.89q.03.03.06.06c.98.98 1.96 1.96 2.94 2.94q.03.03.06.06c1 1 2 2 3 3z"
+                  />
+                </svg>
+              </a>
+            )}
 
-      {/* Row 2: Desktop Navigation Bar */}
-      <div
-        className={`hidden md:block border-t border-border/35 bg-background select-none transition-all duration-300 ease-in-out ${isScrolled
-          ? "max-h-0 opacity-0 overflow-hidden border-t-0 py-0"
-          : "max-h-14 opacity-100 py-1.5"
-          }`}
-      >
-        <div className="container-shop flex items-center justify-start gap-1 flex-nowrap overflow-x-auto scrollbar-none">
-          {navigation.map((item) => {
-            const isActive = pathname === item.href;
-            return (
+            {/* Cart */}
+            <Link
+              href="/cart"
+              className="relative flex items-center justify-center h-9 w-9 rounded-xl hover:bg-secondary text-foreground hover:text-accent transition-colors cursor-pointer"
+              title="Cart"
+            >
+              <ShoppingBag className="h-5 w-5" />
+              {totalItems > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-foreground shadow-xs">
+                  {totalItems}
+                </span>
+              )}
+            </Link>
+
+            {/* Admin / Login */}
+            {user ? (
               <Link
-                key={item.name}
-                href={item.href}
-                className={`py-1.5 px-2.5 lg:px-4 text-xs lg:text-[14px] font-semibold transition-all duration-300 rounded-md flex items-center gap-1 shrink-0 ${isActive
-                  ? "bg-accent text-accent-foreground font-bold shadow-2xs"
-                  : "text-foreground hover:text-accent hover:bg-secondary/40"
-                  }`}
+                href="/admin"
+                className="bg-accent text-accent-foreground px-4 py-2 rounded-xl font-extrabold text-xs uppercase tracking-wider hover:bg-accent/90 transition-colors whitespace-nowrap"
               >
-                <span>{item.name}</span>
-                {"hasDropdown" in item && (item as any).hasDropdown && (
-                  <ChevronDown className="h-3 w-3 shrink-0" />
-                )}
+                Admin Panel
               </Link>
-            );
-          })}
+            ) : (
+              <Link
+                href="/admin/login"
+                className="bg-accent text-accent-foreground px-4 py-2 rounded-xl font-extrabold text-xs uppercase tracking-wider hover:bg-accent/90 transition-colors whitespace-nowrap"
+              >
+                Admin Login
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     </header>
   );
 }
-

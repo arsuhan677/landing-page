@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useCart } from "@/contexts/CartContext";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { Category, Product } from "@/hooks/useShopData";
@@ -77,7 +77,31 @@ export function ProductCard({ product }: ProductCardProps) {
       stock: product.stock || 10,
     });
 
-    router.push("/checkout");
+    const checkoutEl = document.getElementById("checkout");
+    if (checkoutEl) {
+      checkoutEl.scrollIntoView({ behavior: "smooth" });
+    } else {
+      router.push("/checkout");
+    }
+  };
+
+  const handleOrderNow = () => {
+    addItem({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      salePrice: product.sale_price || undefined,
+      image: product.images[0] || "/placeholder.svg",
+      quantity: 1,
+      stock: product.stock || 10,
+    });
+
+    const checkoutEl = document.getElementById("checkout");
+    if (checkoutEl) {
+      checkoutEl.scrollIntoView({ behavior: "smooth" });
+    } else {
+      router.push("/checkout");
+    }
   };
 
   const handleAddToCartClick = (e: React.MouseEvent) => {
@@ -107,6 +131,7 @@ export function ProductCard({ product }: ProductCardProps) {
       className="group bg-card rounded-md border border-border/80 flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-foreground/5 p-2 justify-between"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onClick={handleOrderNow}
     >
       <div>
         {/* Image wrapper with padding */}
@@ -116,7 +141,7 @@ export function ProductCard({ product }: ProductCardProps) {
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
         >
-          <Link href={`/products/${product.slug}`} className="block w-full h-full relative overflow-hidden">
+          <Link href={`/products/${product.slug}`} className="block w-full h-full relative overflow-hidden" onClick={(e) => e.stopPropagation()}>
             <Image
               src={hoverImage || mainImage}
               alt={product.name}

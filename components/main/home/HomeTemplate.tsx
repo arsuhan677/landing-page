@@ -1,130 +1,124 @@
 "use client";
+
 import React from "react";
-import dynamic from "next/dynamic";
-import { FeaturedCategories } from "@/components/main/home/FeaturedCategories";
-import { HeroSlider } from "@/components/main/home/HeroSlider";
+import { HeroSplit } from "@/components/main/home/HeroSplit";
+import { CheckoutSection } from "@/components/main/home/CheckoutSection";
 import { ProductCard } from "@/components/main/products/ProductCard";
-import { HomepageSection } from "@/hooks/useHomePageTemplates";
-import { useScrollReveal } from "@/hooks/useScrollReveal";
-import { SliderSlide, useNewArrivals } from "@/hooks/useShopData";
-import { ArrowRight } from "lucide-react";
-import Link from "next/link";
-
-const BestSellers = dynamic(() => import("@/components/main/home/BestSellers").then((m) => m.BestSellers));
-const CustomerReviews = dynamic(() => import("@/components/main/home/CustomerReviews").then((m) => m.CustomerReviews));
-const FeaturedProducts = dynamic(() => import("@/components/main/home/FeaturedProducts").then((m) => m.FeaturedProducts));
-const PromoBanners = dynamic(() => import("@/components/main/home/PromoBanners").then((m) => m.PromoBanners));
-const PromoOffers = dynamic(() => import("@/components/main/home/PromoOffers").then((m) => m.PromoOffers));
-const TrustBadges = dynamic(() => import("@/components/main/home/TrustBadges").then((m) => m.TrustBadges));
-
-function NewArrivalsSection({ section }: { section: HomepageSection }) {
-  const { data: newArrivals = [] } = useNewArrivals();
-  const { ref, isVisible } = useScrollReveal();
-
-  if (newArrivals.length === 0) return null;
-
-  return (
-    <section className="section-padding" ref={ref}>
-      <div className="container-shop">
-        <div
-          className={`flex items-center justify-between mb-8 reveal-left ${isVisible ? "reveal-visible" : ""}`}
-        >
-          <div>
-            <h2 className="text-xl md:text-1xl">
-              {section.title || "New Arrivals"}
-            </h2>
-          </div>
-          <Link
-            href="/shop?filter=new"
-            className="flex items-center gap-1.5 text-xs md:text-sm font-semibold text-accent hover:underline"
-          >
-            View All <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-        <div className="product-grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-3">
-          {newArrivals.slice(0, 8).map((product, index) => (
-            <div
-              key={product.id}
-              className={`reveal-base stagger-${index + 1} ${isVisible ? "reveal-visible" : ""}`}
-            >
-              <ProductCard product={product} />
-            </div>
-          ))}
-        </div>
-        <div className="flex justify-center mt-8">
-          <Link
-            href="/shop?filter=new"
-            className="w-full sm:w-auto min-w-[180px] text-center py-2.5 px-10 border border-accent text-accent font-semibold rounded-xl text-sm transition-all duration-300 hover:bg-accent hover:text-white"
-          >
-            View All
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
+import { SliderSlide } from "@/hooks/useShopData";
+import { useFeaturedProducts } from "@/hooks/useShopData";
+import { useReviews } from "@/hooks/useShopData";
 
 export function DefaultHomepage({
-  sections,
   initialSlides,
 }: {
-  sections: HomepageSection[];
   initialSlides?: SliderSlide[];
 }) {
-  const SECTION_COMPONENTS: Record<
-    string,
-    React.ComponentType<{ section: HomepageSection }>
-  > = {
-    hero_slider: () => <HeroSlider initialSlides={initialSlides} />,
-    featured_categories: () => <FeaturedCategories />,
-    featured_products: () => <FeaturedProducts />,
-    best_sellers: () => <BestSellers />,
-    customer_reviews: () => <CustomerReviews />,
-  };
-
-  // Only allow specified sections and prevent duplicates
-  const seen = new Set<string>();
-  const allowedSections = sections.filter((section) => {
-    const allowedTypes = [
-      "hero_slider",
-      "featured_categories",
-      "featured_products",
-      "new_arrivals",
-      "best_sellers",
-      "customer_reviews",
-    ];
-    if (!allowedTypes.includes(section.section_type)) return false;
-    if (seen.has(section.section_type)) return false;
-    seen.add(section.section_type);
-    return true;
-  });
+  const { data: products = [], isLoading: productsLoading } =
+    useFeaturedProducts();
+  const { data: reviews = [], isLoading: reviewsLoading } = useReviews(true);
 
   return (
     <>
-      {allowedSections.map((section) => {
-        let content: React.ReactNode = null;
-        if (section.section_type === "new_arrivals") {
-          content = <NewArrivalsSection key={section.id} section={section} />;
-        } else {
-          const Component = SECTION_COMPONENTS[section.section_type];
-          if (Component) {
-            content = <Component key={section.id} section={section} />;
-          }
-        }
+      {/* Hero Section */}
+      <HeroSplit initialSlides={initialSlides} />
 
-        return (
-        <React.Fragment key={section.id}>
-            {section.section_type === "customer_reviews" && (
-              <PromoOffers />
+      {/* Products Section - 1 product card on mobile 2, desktop 4 */}
+      <section className="section-padding bg-secondary/50">
+        <div className="container-shop">
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
+                Our Product
+              </h2>
+            </div>
+          </div>
+              {productsLoading ? (
+                <div className="product-grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-3">
+                  {[1, 2, 3, 4].map((i) => (
+                    <div key={i} className="aspect-product rounded-xl bg-muted animate-pulse" />
+                  ))}
+                </div>
+              ) : products.length === 0 ? (
+                <p className="text-muted-foreground text-center py-12">
+                  কোনো পণ্য যোগ করা হয়নি
+                </p>
+              ) : (
+                <div className="product-grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-3">
+                  {products.slice(0, 4).map((product) => (
+                    <div key={product.id}>
+                      <ProductCard product={product} />
+                    </div>
+                  ))}
+                </div>
+              )}
+        </div>
+      </section>
+
+      {/* Customer Reviews Section */}
+      {reviewsLoading ? null : (
+        <section
+          className="section-padding bg-muted/40 border-y border-border/50 text-foreground"
+        >
+          <div className="container-shop">
+            <div className="text-center mb-12">
+              <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight">
+                গ্রাহಕರ মন্তব্য
+              </h2>
+              <p className="text-muted-foreground mt-2 text-sm">
+                সত্যি গ্রাহকদের সত্যি 評মেন্ট
+              </p>
+            </div>
+            {reviews.length === 0 ? (
+              <p className="text-muted-foreground text-center py-12">
+                কোনো রিভিউ পাওয়ায়নি
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {reviews.map((review) => (
+                  <div
+                    key={review.id}
+                    className="bg-background rounded-2xl p-6 border border-border/50 shadow-sm"
+                  >
+                    <p className="text-foreground/90 mb-4 leading-relaxed text-sm">
+                      {review.text}
+                    </p>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-semibold text-sm text-foreground/90">
+                          {review.name}
+                        </p>
+                        <div className="flex gap-0.5 mt-1">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <span
+                              key={i}
+                              className={`h-3.5 w-3.5 ${i < review.rating
+                                ? "text-accent fill-accent"
+                                : "text-muted"
+                                }`}
+                            >
+                              ★
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        {new Date(review.created_at).toLocaleDateString("bn-BD", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
-            {content}
-            {section.section_type === "hero_slider" && <TrustBadges />}
-            {section.section_type === "featured_products" && (
-              <PromoBanners settings={section.settings_json} />
-            )}
-          </React.Fragment>
-        );
-      })}
+          </div>
+        </section>
+      )}
+
+      {/* Checkout Section */}
+      <CheckoutSection />
     </>
   );
 }

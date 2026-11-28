@@ -244,14 +244,7 @@ export function Footer() {
               Terms of Service
             </Link>
             <div className="hidden md:block w-px h-3 bg-background/20"></div>
-            <a
-              href="https://softzeniqit.xyz"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-background/60 hover:text-accent transition-colors"
-            >
-              Developed by <strong className="font-semibold text-background">Softzeniq IT</strong>
-            </a>
+
           </div>
         </div>
       </div>
