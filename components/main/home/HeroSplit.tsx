@@ -192,7 +192,7 @@ export function HeroSplit({ initialSlides }: { initialSlides?: SliderSlide[] }) 
                 onClick={scrollToCheckout}
                 className="bg-amber-500 text-neutral-900 hover:bg-amber-400 px-8 py-6 font-extrabold text-base uppercase tracking-wider transition-all shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 w-full sm:w-auto flex items-center justify-center gap-2"
               >
-                BUY NOW →
+                অর্ডার করুন →
               </Button>
               <Button
                 variant="outline"
