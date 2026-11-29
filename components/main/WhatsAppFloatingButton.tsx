@@ -19,7 +19,7 @@ export function WhatsAppFloatingButton() {
 
   if (!cleanNumber) return null;
 
-  const defaultMsg = "আসসালামু আলাইকুম! আমি কাস্টম জার্সি তৈরি করতে চাই। বিস্তারিত ও প্রাইস জানাবেন প্লিজ।";
+  const defaultMsg = "আসসালামু আলাইকুম! আমি মোবাইল স্ট্যান্ড কিনতে চাই। দয়া করে মোবাইল স্ট্যান্ডটির বিস্তারিত তথ্য, দাম এবং অর্ডার করার নিয়ম জানাবেন। ধন্যবাদ";
   const autoMessage = defaultMsg;
   const waUrl = `https://wa.me/${cleanNumber}${autoMessage ? `?text=${encodeURIComponent(autoMessage)}` : ""}`;
 
