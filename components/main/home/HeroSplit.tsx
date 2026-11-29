@@ -166,9 +166,9 @@ export function HeroSplit({ initialSlides }: { initialSlides?: SliderSlide[] }) 
           </div>
 
           {/* Content side - second on mobile, first on desktop */}
-          <div className="flex flex-col justify-center lg:order-1 order-2 text-center lg:text-left pt-8 lg:pt-0">
+          <div className="flex flex-col justify-center lg:order-1 order-2 text-center lg:text-left pt-4 lg:pt-0">
             {/* Top Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-400 text-sm font-semibold mb-6 w-fit">
+            <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-400 text-sm font-semibold mb-6 w-fit">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
@@ -177,7 +177,7 @@ export function HeroSplit({ initialSlides }: { initialSlides?: SliderSlide[] }) 
             </div>
 
             {/* Main Heading with gradient accent */}
-            <h1 className="text-4xl md:text-5xl lg:text-5xl xl:text-6xl font-black tracking-tight leading-[1.07] mb-6">
+            <h1 className="text-3xl md:text-5xl lg:text-5xl xl:text-6xl font-black tracking-tight leading-[1.07] mb-6">
               {slide.heading ? renderHeading(slide.heading) : "Discover Amazing Products"}
             </h1>
 
