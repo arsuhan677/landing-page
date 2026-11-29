@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useProductRatingStats, useHideStockMap } from "@/hooks/useProductReviews";
+import { useCheckoutProduct } from "@/contexts/CheckoutProductContext";
 import { WishlistButton } from "./WishlistButton";
 
 interface ProductCardProps {
@@ -18,6 +19,7 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const { t, formatCurrency } = useSiteSettings();
   const { addItem } = useCart();
+  const { setCheckoutProduct } = useCheckoutProduct();
   const router = useRouter();
   const { getProductRating } = useProductRatingStats();
   const { data: hideStockMap = {} } = useHideStockMap();
@@ -67,7 +69,7 @@ export function ProductCard({ product }: ProductCardProps) {
     e.preventDefault();
     e.stopPropagation();
 
-    addItem({
+    const checkoutItem = {
       id: product.id,
       name: product.name,
       price: product.price,
@@ -75,7 +77,13 @@ export function ProductCard({ product }: ProductCardProps) {
       image: product.images[0] || "/placeholder.svg",
       quantity: 1,
       stock: product.stock || 10,
-    });
+      productId: product.id,
+      variantId: undefined,
+      variantInfo: undefined,
+    };
+
+    addItem(checkoutItem);
+    setCheckoutProduct(checkoutItem);
 
     const checkoutEl = document.getElementById("checkout");
     if (checkoutEl) {
@@ -86,7 +94,7 @@ export function ProductCard({ product }: ProductCardProps) {
   };
 
   const handleOrderNow = () => {
-    addItem({
+    const checkoutItem = {
       id: product.id,
       name: product.name,
       price: product.price,
@@ -94,7 +102,13 @@ export function ProductCard({ product }: ProductCardProps) {
       image: product.images[0] || "/placeholder.svg",
       quantity: 1,
       stock: product.stock || 10,
-    });
+      productId: product.id,
+      variantId: undefined,
+      variantInfo: undefined,
+    };
+
+    addItem(checkoutItem);
+    setCheckoutProduct(checkoutItem);
 
     const checkoutEl = document.getElementById("checkout");
     if (checkoutEl) {

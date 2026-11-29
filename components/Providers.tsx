@@ -5,6 +5,7 @@ import { FacebookPixelProvider } from "@/components/FacebookPixelProvider";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider } from "@/contexts/CartContext";
+import { CheckoutProductProvider } from "@/contexts/CheckoutProductContext";
 import { SiteSettingsProvider } from "@/contexts/SiteSettingsContext";
 import { AuthProvider } from "@/hooks/useAuth";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -30,14 +31,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <AuthProvider>
         <SiteSettingsProvider>
           <CartProvider>
-            <TooltipProvider>
-              <Toaster />
-              <FacebookPixelProvider>
-                <ScrollToTop />
-                <DynamicFavicon />
-                {children}
-              </FacebookPixelProvider>
-            </TooltipProvider>
+            <CheckoutProductProvider>
+              <TooltipProvider>
+                <Toaster />
+                <FacebookPixelProvider>
+                  <ScrollToTop />
+                  <DynamicFavicon />
+                  {children}
+                </FacebookPixelProvider>
+              </TooltipProvider>
+            </CheckoutProductProvider>
           </CartProvider>
         </SiteSettingsProvider>
       </AuthProvider>

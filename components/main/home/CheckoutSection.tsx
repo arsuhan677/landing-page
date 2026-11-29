@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCart } from "@/contexts/CartContext";
+import { useCheckoutProduct } from "@/contexts/CheckoutProductContext";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useCreateOrder } from "@/hooks/useOrders";
@@ -40,6 +41,7 @@ interface CheckoutSectionProps {
 export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
   const router = useRouter();
   const { items, subtotal, addItem, clearCart, updateQuantity } = useCart();
+  const { checkoutProduct, setCheckoutProduct, clearCheckoutProduct } = useCheckoutProduct();
   const { user } = useAuth();
   const { t, formatCurrency } = useSiteSettings();
   const createOrder = useCreateOrder();
@@ -72,9 +74,9 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
     }
   }, [paymentMethods]);
 
-// Prefill cart from product card "Order Now"
+  // Prefill cart from product card "Order Now"
   useEffect(() => {
-    if (prefillProduct && items.length === 0) {
+    if (prefillProduct && items.length === 0 && !checkoutProduct) {
       addItem({
         id: prefillProduct.id,
         name: prefillProduct.name,
@@ -85,11 +87,17 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
         stock: prefillProduct.stock,
       });
     }
-  }, [prefillProduct, items.length, addItem]);
+  }, [prefillProduct, items.length, addItem, checkoutProduct]);
+
+  // Determine active items: checkoutProduct takes priority over cart items
+  const activeItems = checkoutProduct ? [checkoutProduct] : items;
+  const activeSubtotal = checkoutProduct
+    ? (checkoutProduct.salePrice ?? checkoutProduct.price) * checkoutProduct.quantity
+    : subtotal;
 
   const selectedShipping = shippingMethods.find((m) => m.id === formData.shippingMethodId);
   const shippingCost = selectedShipping?.base_rate || 0;
-  const total = subtotal + shippingCost;
+  const total = activeSubtotal + shippingCost;
 
   const selectedPayment = paymentMethods.find((m) => m.id === formData.paymentMethodId);
 
@@ -122,7 +130,7 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
       return;
     }
 
-    if (items.length === 0) {
+    if (activeItems.length === 0) {
       toast.error(t("validation.cartEmpty") || "কার্ট খালি");
       return;
     }
@@ -157,7 +165,7 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
           shipping_method: selectedShipping?.name || "Standard",
           shipping_cost: shippingCost,
           payment_method: selectedPayment?.code || "cod",
-          subtotal,
+          subtotal: activeSubtotal,
           total,
           status: "pending",
           notes: null,
@@ -169,7 +177,7 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
           transaction_id: transactionId.trim() || null,
           partial_rule_snapshot: partialSnapshot,
         },
-        items: items.map((item) => {
+        items: activeItems.map((item) => {
           const productId =
             item.productId ||
             (item.id.includes("-") && item.variantId
@@ -191,6 +199,7 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
 
       if (orderResult?.id) {
         clearCart();
+        clearCheckoutProduct();
         router.push(`/order-success?orderId=${orderNumber}`);
       }
     } catch {
@@ -431,19 +440,20 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
                     <span>Order Summary</span>
                   </h2>
                   <Badge className="bg-secondary text-foreground text-xs font-bold">
-                    {items.reduce((sum, item) => sum + item.quantity, 0)} Items
+                    {activeItems.reduce((sum, item) => sum + item.quantity, 0)} Items
                   </Badge>
                 </div>
 
                 <div className="space-y-3 max-h-64 overflow-y-auto pr-1 scrollbar-thin">
-                  {items.length === 0 ? (
+                  {activeItems.length === 0 ? (
                     <div className="text-center py-8 text-muted-foreground">
                       <p className="text-sm font-medium">Cart is empty</p>
                       <p className="text-xs mt-1">Add products from home page to see them here</p>
                     </div>
                   ) : (
-                    items.map((item) => {
+                    activeItems.map((item) => {
                       const price = item.salePrice ?? item.price;
+                      const isCheckoutProduct = checkoutProduct && item.id === checkoutProduct.id;
                       return (
                         <div key={item.id} className="flex items-center gap-3">
                           <div className="w-12 h-12 rounded-xl overflow-hidden bg-secondary shrink-0 relative border border-border/60">
@@ -465,7 +475,7 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
                               <div className="flex items-center gap-1 border border-border/60 rounded-lg bg-background">
                                 <button
                                   type="button"
-                                  onClick={() => updateQuantity(item.id, Math.max(1, item.quantity - 1))}
+                                  onClick={() => isCheckoutProduct ? setCheckoutProduct({ ...checkoutProduct!, quantity: Math.max(1, checkoutProduct!.quantity - 1) }) : updateQuantity(item.id, Math.max(1, item.quantity - 1))}
                                   className="w-6 h-6 flex items-center justify-center text-xs hover:bg-muted rounded-l-lg"
                                   aria-label="Decrease quantity"
                                 >
@@ -476,7 +486,7 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
                                 </span>
                                 <button
                                   type="button"
-                                  onClick={() => updateQuantity(item.id, Math.min(item.stock, item.quantity + 1))}
+                                  onClick={() => isCheckoutProduct ? setCheckoutProduct({ ...checkoutProduct!, quantity: Math.min(checkoutProduct!.stock, checkoutProduct!.quantity + 1) }) : updateQuantity(item.id, Math.min(item.stock, item.quantity + 1))}
                                   className="w-6 h-6 flex items-center justify-center text-xs hover:bg-muted rounded-r-lg"
                                   aria-label="Increase quantity"
                                 >
@@ -502,7 +512,7 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
                 <div className="space-y-2.5 text-xs font-medium">
                   <div className="flex justify-between text-muted-foreground">
                     <span>Subtotal</span>
-                    <span className="font-bold text-foreground">{formatCurrency(subtotal)}</span>
+                    <span className="font-bold text-foreground">{formatCurrency(activeSubtotal)}</span>
                   </div>
                   <div className="flex justify-between text-muted-foreground">
                     <span>Shipping Fee ({selectedShipping?.name || "Standard"})</span>
