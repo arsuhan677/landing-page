@@ -124,13 +124,6 @@ export function HeroSplit({ initialSlides }: { initialSlides?: SliderSlide[] }) 
     }
   };
 
-  // const features = [
-  //   { icon: Sparkles, text: "Premium Quality" },
-  //   { icon: Shield, text: "Secure Payment" },
-  //   { icon: Truck, text: "Fast Delivery" },
-  //   { icon: RotateCcw, text: "Easy Returns" },
-  // ];
-
   const renderHeading = (heading: string) => {
     const words = heading.trim().split(/\s+/);
     if (words.length <= 1) return heading;
@@ -143,7 +136,7 @@ export function HeroSplit({ initialSlides }: { initialSlides?: SliderSlide[] }) 
   };
 
   return (
-    <section className="relative w-full overflow-hidden bg-neutral-900 text-white py-16 md:py-24 lg:py-32">
+    <section className="relative w-full overflow-hidden bg-neutral-900 text-white py-16 md:py-24 lg:py-26">
       <div className="absolute inset-0 bg-gradient-to-br from-neutral-900 via-neutral-950 to-black" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent" />
 
@@ -184,7 +177,7 @@ export function HeroSplit({ initialSlides }: { initialSlides?: SliderSlide[] }) 
             </div>
 
             {/* Main Heading with gradient accent */}
-            <h1 className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black tracking-tight leading-[1.05] mb-6">
+            <h1 className="text-4xl md:text-5xl lg:text-5xl xl:text-6xl font-black tracking-tight leading-[1.07] mb-6">
               {slide.heading ? renderHeading(slide.heading) : "Discover Amazing Products"}
             </h1>
 

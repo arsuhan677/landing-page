@@ -61,7 +61,7 @@ export function Header() {
 
   return (
     <header className="border-b border-border/20 bg-background/95 backdrop-blur-md sticky top-0 z-50">
-      <div className="container-shop px-4 py-5">
+      <div className="container-shop px-4 py-1.5">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           {/* Logo (Left) */}
           <div className="flex-shrink-0 order-1 md:order-1">
@@ -75,7 +75,7 @@ export function Header() {
                   height={40}
                   width={140}
                   style={{ width: "auto" }}
-                  className="h-10 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
+                  className="h-18 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
                 />
               ) : (
                 <span className="text-2xl font-black tracking-tight text-foreground">
