@@ -8,7 +8,7 @@ import { Search, ShoppingBag, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 
 export function Header() {
   const { totalItems } = useCart();
@@ -21,6 +21,24 @@ export function Header() {
   const searchParams = useSearchParams();
 
   const [searchVal, setSearchVal] = useState(searchParams.get("search") || "");
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isMobileSearchOpen && searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, [isMobileSearchOpen]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768 && isMobileSearchOpen) {
+        setIsMobileSearchOpen(false);
+      }
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [isMobileSearchOpen]);
 
   const storeName = storeSettings?.store_name || "LO";
   const storeLogo = storeSettings?.store_logo || "";
@@ -107,38 +125,91 @@ export function Header() {
             </Link>
           </nav>
 
-          {/* Center Search Bar - Visible on all screen sizes */}
-          <div className="w-full md:w-1/2 lg:w-2/3 max-w-xl order-2 md:order-3 flex justify-center md:justify-start">
-            <form
-              onSubmit={handleSearchSubmit}
-              className="w-full relative"
+          {/* Center Search Bar - Desktop visible, Mobile toggle */}
+          <div className="w-full md:w-1/2 lg:w-2/3 max-w-xl order-2 md:order-3 flex justify-center md:justify-start relative">
+            {/* Mobile Search Toggle Button */}
+            <button
+              type="button"
+              onClick={() => setIsMobileSearchOpen(!isMobileSearchOpen)}
+              className="md:hidden flex items-center justify-center h-9 w-9 rounded-xl hover:bg-secondary text-foreground hover:text-accent transition-colors cursor-pointer"
+              aria-label="Search"
+              aria-expanded={isMobileSearchOpen}
             >
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-              <input
-                type="search"
-                placeholder={t("nav.searchProducts") || "অনুসন্ধান..."}
-                value={searchVal}
-                onChange={handleSearchChange}
-                className="w-full h-10 md:h-13 pl-10 pr-10 md:pr-12 text-sm md:text-base bg-background border border-border/80 rounded-xl focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-muted-foreground"
-              />
-              {searchVal && (
-                <button
-                  type="button"
-                  onClick={handleClearSearch}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-muted text-muted-foreground transition-colors"
-                  aria-label="Clear search"
+              <Search className="h-5 w-5" />
+            </button>
+
+            {/* Mobile Search Dropdown */}
+            {isMobileSearchOpen && (
+              <div className="md:hidden absolute top-full left-0 right-0 z-50 bg-background border-b border-border/20 shadow-lg animate-in slide-in-from-top-2 duration-200">
+                <form
+                  onSubmit={handleSearchSubmit}
+                  className="p-4 space-y-3"
                 >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-              <button
-                type="submit"
-                className="absolute right-2 top-1/2 -translate-y-1/2 md:right-3 h-7 md:h-9 px-3 md:px-4 bg-accent text-accent-foreground text-xs md:text-sm font-medium rounded-lg hover:bg-accent/90 transition-colors hidden sm:block"
-                aria-label="Search"
+                  <div className="relative">
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                    <input
+                      ref={searchInputRef}
+                      type="search"
+                      placeholder={t("nav.searchProducts") || "অনুসন্ধান..."}
+                      value={searchVal}
+                      onChange={handleSearchChange}
+                      className="w-full h-12 pl-10 pr-10 text-base bg-background border border-border/80 rounded-xl focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-muted-foreground"
+                      autoFocus
+                    />
+                    {searchVal && (
+                      <button
+                        type="button"
+                        onClick={handleClearSearch}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-muted text-muted-foreground transition-colors"
+                        aria-label="Clear search"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full h-10 bg-accent text-accent-foreground font-medium rounded-lg hover:bg-accent/90 transition-colors"
+                  >
+                    Search
+                  </button>
+                </form>
+              </div>
+            )}
+
+            {/* Desktop Search Bar */}
+            <div className="hidden md:block w-full">
+              <form
+                onSubmit={handleSearchSubmit}
+                className="w-full relative"
               >
-                Search
-              </button>
-            </form>
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                <input
+                  type="search"
+                  placeholder={t("nav.searchProducts") || "অনুসন্ধান..."}
+                  value={searchVal}
+                  onChange={handleSearchChange}
+                  className="w-full h-10 md:h-13 pl-10 pr-10 md:pr-12 text-sm md:text-base bg-background border border-border/80 rounded-xl focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent transition-all placeholder:text-muted-foreground"
+                />
+                {searchVal && (
+                  <button
+                    type="button"
+                    onClick={handleClearSearch}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-muted text-muted-foreground transition-colors"
+                    aria-label="Clear search"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 md:right-3 h-7 md:h-9 px-3 md:px-4 bg-accent text-accent-foreground text-xs md:text-sm font-medium rounded-lg hover:bg-accent/90 transition-colors"
+                  aria-label="Search"
+                >
+                  Search
+                </button>
+              </form>
+            </div>
           </div>
 
           {/* Right Actions */}
