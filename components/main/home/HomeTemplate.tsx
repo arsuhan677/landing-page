@@ -17,6 +17,8 @@ export function DefaultHomepage({
     useFeaturedProducts();
   const { data: reviews = [], isLoading: reviewsLoading } = useReviews(true);
 
+  const firstProduct = products[0];
+
   return (
     <>
       {/* Hero Section */}
@@ -118,7 +120,20 @@ export function DefaultHomepage({
       )}
 
       {/* Checkout Section */}
-      <CheckoutSection />
+      {firstProduct && (
+        <CheckoutSection
+          prefillProduct={{
+            id: firstProduct.id,
+            name: firstProduct.name,
+            price: firstProduct.price,
+            salePrice: firstProduct.sale_price,
+            image: firstProduct.images[0] || "/placeholder.svg",
+            quantity: 1,
+            stock: firstProduct.stock || 10,
+          }}
+        />
+      )}
+      {!firstProduct && <CheckoutSection />}
     </>
   );
 }

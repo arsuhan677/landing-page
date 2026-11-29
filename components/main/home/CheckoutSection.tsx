@@ -39,7 +39,7 @@ interface CheckoutSectionProps {
 
 export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
   const router = useRouter();
-  const { items, subtotal, addItem, clearCart } = useCart();
+  const { items, subtotal, addItem, clearCart, updateQuantity } = useCart();
   const { user } = useAuth();
   const { t, formatCurrency } = useSiteSettings();
   const createOrder = useCreateOrder();
@@ -458,9 +458,35 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
                             <p className="text-xs font-bold text-foreground line-clamp-1">
                               {item.name}
                             </p>
-                            <p className="text-[11px] text-muted-foreground font-medium">
-                              Qty: {item.quantity} × {formatCurrency(price)}
-                            </p>
+                            <div className="flex items-center gap-2 mt-1">
+                              <span className="text-[11px] text-muted-foreground font-medium">
+                                Qty:
+                              </span>
+                              <div className="flex items-center gap-1 border border-border/60 rounded-lg bg-background">
+                                <button
+                                  type="button"
+                                  onClick={() => updateQuantity(item.id, Math.max(1, item.quantity - 1))}
+                                  className="w-6 h-6 flex items-center justify-center text-xs hover:bg-muted rounded-l-lg"
+                                  aria-label="Decrease quantity"
+                                >
+                                  −
+                                </button>
+                                <span className="w-8 text-center text-xs font-bold text-foreground">
+                                  {item.quantity}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => updateQuantity(item.id, Math.min(item.stock, item.quantity + 1))}
+                                  className="w-6 h-6 flex items-center justify-center text-xs hover:bg-muted rounded-r-lg"
+                                  aria-label="Increase quantity"
+                                >
+                                  +
+                                </button>
+                              </div>
+                              <span className="text-[11px] text-muted-foreground font-medium">
+                                × {formatCurrency(price)}
+                              </span>
+                            </div>
                           </div>
                           <span className="text-xs font-bold text-foreground shrink-0">
                             {formatCurrency(price * item.quantity)}
