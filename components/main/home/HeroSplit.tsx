@@ -160,7 +160,7 @@ export function HeroSplit({ initialSlides }: { initialSlides?: SliderSlide[] }) 
             </div>
 
             {/* Floating badge on image */}
-            <div className="absolute -bottom-6 -left-6 md:-bottom-8 md:-left-8 bg-amber-500 text-neutral-900 px-5 py-3 rounded-xl font-black text-lg shadow-xl animate-bounce-subtle">
+            <div className="absolute -bottom-6 -left-6 md:-bottom-8 md:-left-8 bg-amber-500 text-neutral-900 px-5 py-2 rounded-xl font-black text-lg shadow-xl animate-bounce-subtle">
               Up to 50% OFF
             </div>
           </div>
