@@ -124,12 +124,12 @@ export function HeroSplit({ initialSlides }: { initialSlides?: SliderSlide[] }) 
     }
   };
 
-  const features = [
-    { icon: Sparkles, text: "Premium Quality" },
-    { icon: Shield, text: "Secure Payment" },
-    { icon: Truck, text: "Fast Delivery" },
-    { icon: RotateCcw, text: "Easy Returns" },
-  ];
+  // const features = [
+  //   { icon: Sparkles, text: "Premium Quality" },
+  //   { icon: Shield, text: "Secure Payment" },
+  //   { icon: Truck, text: "Fast Delivery" },
+  //   { icon: RotateCcw, text: "Easy Returns" },
+  // ];
 
   const renderHeading = (heading: string) => {
     const words = heading.trim().split(/\s+/);
@@ -146,11 +146,34 @@ export function HeroSplit({ initialSlides }: { initialSlides?: SliderSlide[] }) 
     <section className="relative w-full overflow-hidden bg-neutral-900 text-white py-16 md:py-24 lg:py-32">
       <div className="absolute inset-0 bg-gradient-to-br from-neutral-900 via-neutral-950 to-black" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent" />
-      
+
       <div className="container-shop relative">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-          {/* Content side */}
-          <div className="flex flex-col justify-center">
+          {/* Image side - first on mobile, second on desktop */}
+          <div className="relative aspect-square md:aspect-[4/3] lg:aspect-[5/4] w-full lg:order-2 order-1">
+            <div className="absolute inset-0 bg-gradient-to-br from-amber-500/20 via-transparent to-transparent rounded-3xl blur-3xl" />
+            <div className="relative w-full h-full rounded-3xl overflow-hidden border border-neutral-800 bg-neutral-950 shadow-2xl">
+              <Image
+                src={slide.image || "/placeholder.svg"}
+                alt={slide.heading || "Hero Product"}
+                fill
+                priority
+                className="object-cover object-center transition-transform duration-[8000ms] ease-out group-hover:scale-105"
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                onError={(e) => {
+                  e.currentTarget.src = "/placeholder.svg";
+                }}
+              />
+            </div>
+
+            {/* Floating badge on image */}
+            <div className="absolute -bottom-6 -left-6 md:-bottom-8 md:-left-8 bg-amber-500 text-neutral-900 px-5 py-3 rounded-xl font-black text-lg shadow-xl animate-bounce-subtle">
+              Up to 50% OFF
+            </div>
+          </div>
+
+          {/* Content side - second on mobile, first on desktop */}
+          <div className="flex flex-col justify-center lg:order-1 order-2 text-center lg:text-left pt-8 lg:pt-0">
             {/* Top Badge */}
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-400 text-sm font-semibold mb-6 w-fit">
               <span className="relative flex h-2 w-2">
@@ -174,20 +197,20 @@ export function HeroSplit({ initialSlides }: { initialSlides?: SliderSlide[] }) 
             <div className="flex flex-col sm:flex-row gap-4 mb-12">
               <Button
                 onClick={scrollToCheckout}
-                className="bg-amber-500 text-neutral-900 hover:bg-amber-400 px-8 py-4 font-extrabold text-base uppercase tracking-wider transition-all shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 w-full sm:w-auto flex items-center justify-center gap-2"
+                className="bg-amber-500 text-neutral-900 hover:bg-amber-400 px-8 py-6 font-extrabold text-base uppercase tracking-wider transition-all shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 w-full sm:w-auto flex items-center justify-center gap-2"
               >
                 BUY NOW →
               </Button>
               <Button
                 variant="outline"
-                className="border-neutral-700 text-neutral-200 hover:border-amber-500 hover:text-amber-400 hover:bg-neutral-800/50 px-8 py-4 font-bold text-base uppercase tracking-wider transition-all w-full sm:w-auto flex items-center justify-center gap-2"
+                className="border-neutral-700 text-neutral-200 text-black hover:border-amber-500 hover:text-amber-400 hover:bg-neutral-800/50 px-8 py-6 font-bold text-base uppercase tracking-wider transition-all w-full sm:w-auto flex items-center justify-center gap-2"
               >
                 EXPLORE FEATURES ▾
               </Button>
             </div>
 
             {/* Feature Icons Row */}
-            <div className="flex flex-wrap items-center gap-6 md:gap-8 pt-6 border-t border-neutral-800">
+            {/* <div className="flex flex-wrap justify-center md:justify-start items-center gap-6 md:gap-8 pt-6 border-t border-neutral-800">
               {features.map((feature, index) => (
                 <div key={index} className="flex items-center gap-3 group">
                   <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-neutral-800 border border-neutral-700 group-hover:border-amber-500/50 group-hover:bg-amber-500/10 transition-all duration-300">
@@ -198,30 +221,7 @@ export function HeroSplit({ initialSlides }: { initialSlides?: SliderSlide[] }) 
                   </span>
                 </div>
               ))}
-            </div>
-          </div>
-
-          {/* Image side */}
-          <div className="relative aspect-square md:aspect-[4/3] lg:aspect-[5/4] w-full">
-            <div className="absolute inset-0 bg-gradient-to-br from-amber-500/20 via-transparent to-transparent rounded-3xl blur-3xl" />
-            <div className="relative w-full h-full rounded-3xl overflow-hidden border border-neutral-800 bg-neutral-950 shadow-2xl">
-              <Image
-                src={slide.image || "/placeholder.svg"}
-                alt={slide.heading || "Hero Product"}
-                fill
-                priority
-                className="object-cover object-center transition-transform duration-[8000ms] ease-out group-hover:scale-105"
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                onError={(e) => {
-                  e.currentTarget.src = "/placeholder.svg";
-                }}
-              />
-            </div>
-            
-            {/* Floating badge on image */}
-            <div className="absolute -bottom-6 -left-6 md:-bottom-8 md:-left-8 bg-amber-500 text-neutral-900 px-5 py-3 rounded-xl font-black text-lg shadow-xl animate-bounce-subtle">
-              Up to 50% OFF
-            </div>
+            </div> */}
           </div>
         </div>
 

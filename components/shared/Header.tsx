@@ -107,7 +107,7 @@ export function Header() {
           </div>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-6">
             {/* WhatsApp */}
             {/* {whatsappNumber && (
               <a
@@ -149,14 +149,14 @@ export function Header() {
                 href="/shop"
                 className="bg-accent text-accent-foreground px-4 py-3.5 rounded-xl font-extrabold text-xs uppercase tracking-wider hover:bg-accent/90 transition-colors whitespace-nowrap"
               >
-                Shop
+                Shop Now
               </Link>
             ) : (
               <Link
-                href="/admin/login"
+                href="/shop"
                 className="bg-accent text-accent-foreground px-4 py-2 rounded-xl font-extrabold text-xs uppercase tracking-wider hover:bg-accent/90 transition-colors whitespace-nowrap"
               >
-                Admin Login
+                Shop Now
               </Link>
             )}
           </div>

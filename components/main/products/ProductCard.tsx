@@ -127,7 +127,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const hoverImage = product.images?.[1] && isHovered ? product.images[1] : null;
 
   return (
-    <div 
+    <div
       className="group bg-card rounded-md border border-border/80 flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-foreground/5 p-2 justify-between"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -135,7 +135,7 @@ export function ProductCard({ product }: ProductCardProps) {
     >
       <div>
         {/* Image wrapper with padding */}
-        <div 
+        <div
           className="relative aspect-square overflow-hidden bg-secondary/50 rounded-sm"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
@@ -246,14 +246,14 @@ export function ProductCard({ product }: ProductCardProps) {
             <span>{t("product.orderNow")}</span>
           </button>
           <div className="relative group/cart shrink-0">
-            <button
+            {/* <button
               onClick={handleAddToCartClick}
               className="bg-accent/10 text-accent border border-accent/10 p-2 rounded-md transition-all duration-200 shrink-0 flex items-center justify-center h-10 w-10 active:scale-[0.98] cursor-pointer hover:bg-accent hover:text-accent-foreground"
               aria-label="Add to cart"
               title="Add to cart"
             >
               <ShoppingCart className="h-4.5 w-4.5" />
-            </button>
+            </button> */}
             {/* Small hover tooltip below */}
             <span className="pointer-events-none absolute -bottom-7 right-0 opacity-0 group-hover/cart:opacity-100 transition-opacity bg-foreground text-background text-[10px] font-bold px-2 py-0.5 rounded shadow-md whitespace-nowrap z-40">
               Add to cart
