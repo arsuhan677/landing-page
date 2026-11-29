@@ -4,7 +4,7 @@ import { useCart } from "@/contexts/CartContext";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
-import { Search, ShoppingBag, X, ShoppingCart } from "lucide-react";
+import { Search, ShoppingBag, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -129,14 +129,13 @@ export function Header() {
               )}
             </Link>
 
-            {/* Shop Now Button - Compact icon on mobile */}
+            {/* Shop Now Button - Text on mobile */}
             <Link
               href="/shop"
-              className="flex items-center justify-center h-9 w-9 rounded-lg bg-accent text-accent-foreground hover:bg-accent/90 transition-colors cursor-pointer"
-              title="Shop Now"
+              className="flex items-center justify-center h-9 px-3 rounded-lg bg-accent text-accent-foreground font-bold text-xs uppercase tracking-wider hover:bg-accent/90 transition-colors cursor-pointer whitespace-nowrap"
               aria-label="Shop Now"
             >
-              <ShoppingCart className="h-5 w-5" />
+              Shop Now
             </Link>
           </div>
         </div>
