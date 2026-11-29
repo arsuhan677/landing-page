@@ -79,21 +79,21 @@ export function Header() {
 
   return (
     <header className="border-b border-border/20 bg-background/95 backdrop-blur-md sticky top-0 z-50">
-      <div className="container-shop px-4 py-4">
+      <div className="container-shop px-4 py-2.5">
         {/* Mobile Header Row: Logo Left | Actions Right */}
         <div className="flex items-center justify-between gap-3 md:hidden">
-          {/* Logo (Left) - Compact on mobile */}
+          {/* Logo (Left) - Larger on mobile */}
           <Link href="/" className="flex items-center group flex-shrink-0" aria-label="Home">
             {isSettingsLoading ? (
-              <div className="w-24 h-8 bg-muted/65 animate-pulse rounded-lg" />
+              <div className="w-28 h-10 bg-muted/65 animate-pulse rounded-lg" />
             ) : storeLogo ? (
               <Image
                 src={storeLogo}
                 alt={storeName}
-                height={32}
-                width={100}
+                height={40}
+                width={120}
                 style={{ width: "auto" }}
-                className="h-8 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
+                className="h-10 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
               />
             ) : (
               <span className="text-xl font-black tracking-tight text-foreground">
@@ -154,7 +154,7 @@ export function Header() {
                   height={40}
                   width={140}
                   style={{ width: "auto" }}
-                  className="h-10 w-auto object-contain group-hover:scale-105 transition-transform duration-300"
+                  className="h-20 group-hover:scale-105 transition-transform duration-300"
                 />
               ) : (
                 <span className="text-2xl font-black tracking-tight text-foreground">
