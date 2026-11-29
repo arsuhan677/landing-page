@@ -238,7 +238,7 @@ export function Header() {
               )}
             </Link>
 
-            {/* Shop Now Button */}
+            {/* Shop */}
             {user ? (
               <Link
                 href="/shop"
