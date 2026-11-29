@@ -1,6 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { Header } from "./Header";
 
 const Footer = dynamic(() => import("./Footer").then((m) => m.Footer));
@@ -24,7 +25,11 @@ export function Layout({ children }: LayoutProps) {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {!isAdmin && <Header />}
+      {!isAdmin && (
+        <Suspense fallback={<header className="border-b border-border/20 bg-background/95 backdrop-blur-md sticky top-0 z-50"><div className="container-shop px-4 py-3 h-14 animate-pulse bg-muted/50 rounded-xl" /></header>}>
+          <Header />
+        </Suspense>
+      )}
       <main className="flex-1">{children}</main>
       {!isAdmin && showBanner && <WhatsAppBanner />}
       {!isAdmin && <WhatsAppFloatingButton />}
