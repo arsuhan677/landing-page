@@ -1,30 +1,21 @@
 import { SliderSlide } from "@/hooks/useShopData";
 import { createClient } from "@/utils/supabase/server";
-import { unstable_cache } from "next/cache";
 import { DefaultHomepage } from "./HomeTemplate";
 
-const getCachedHomepageData = unstable_cache(
-  async () => {
-    const supabase = createClient();
+async function getSlides() {
+  const supabase = createClient();
 
-    const slidesQuery = supabase
-      .from("slider_slides")
-      .select("*")
-      .eq("is_active", true)
-      .order("sort_order");
+  const { data: slides } = await supabase
+    .from("slider_slides")
+    .select("*")
+    .eq("is_active", true)
+    .order("sort_order");
 
-    const [{ data: slides }] = await Promise.all([slidesQuery]);
-
-    return {
-      slides: (slides as unknown as SliderSlide[]) || [],
-    };
-  },
-  ["homepage_data_default_v1"],
-  { revalidate: 60, tags: ["homepage_data"] },
-);
+  return (slides as unknown as SliderSlide[]) || [];
+}
 
 export default async function Home() {
-  const { slides } = await getCachedHomepageData();
+  const slides = await getSlides();
 
   return <DefaultHomepage initialSlides={slides} />;
 }

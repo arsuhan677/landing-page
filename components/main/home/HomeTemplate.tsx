@@ -32,25 +32,25 @@ export function DefaultHomepage({
               </h2>
             </div>
           </div>
-              {productsLoading ? (
-                <div className="product-grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-3">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="aspect-product rounded-xl bg-muted animate-pulse" />
-                  ))}
+          {productsLoading ? (
+            <div className="product-grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-3">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="aspect-product rounded-xl bg-muted animate-pulse" />
+              ))}
+            </div>
+          ) : products.length === 0 ? (
+            <p className="text-muted-foreground text-center py-12">
+              কোনো পণ্য যোগ করা হয়নি
+            </p>
+          ) : (
+            <div className="product-grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-3">
+              {products.slice(0, 4).map((product) => (
+                <div key={product.id}>
+                  <ProductCard product={product} />
                 </div>
-              ) : products.length === 0 ? (
-                <p className="text-muted-foreground text-center py-12">
-                  কোনো পণ্য যোগ করা হয়নি
-                </p>
-              ) : (
-                <div className="product-grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-3">
-                  {products.slice(0, 4).map((product) => (
-                    <div key={product.id}>
-                      <ProductCard product={product} />
-                    </div>
-                  ))}
-                </div>
-              )}
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -62,15 +62,15 @@ export function DefaultHomepage({
           <div className="container-shop">
             <div className="text-center mb-12">
               <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight">
-                গ্রাহಕರ মন্তব্য
+                Our Customer Say
               </h2>
               <p className="text-muted-foreground mt-2 text-sm">
-                সত্যি গ্রাহকদের সত্যি 評মেন্ট
+                Customer's Say
               </p>
             </div>
             {reviews.length === 0 ? (
               <p className="text-muted-foreground text-center py-12">
-                কোনো রিভিউ পাওয়ায়নি
+                No Review Yet
               </p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

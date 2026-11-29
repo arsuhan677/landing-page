@@ -72,7 +72,7 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
     }
   }, [paymentMethods]);
 
-  // Prefill cart from product card "Order Now"
+// Prefill cart from product card "Order Now"
   useEffect(() => {
     if (prefillProduct && items.length === 0) {
       addItem({
@@ -118,7 +118,7 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
     e.preventDefault();
 
     if (!formData.fullName || !formData.phone || !formData.address) {
-      toast.error(t("validation.fillRequired") || "অনুগ্রহ করে সব কাম田 পূরণ করুন");
+      toast.error(t("validation.fillRequired") || "অনুগ্রহ করে সব খালি পূরণ করুন");
       return;
     }
 
@@ -128,7 +128,7 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
     }
 
     if (requiresTrxId && !transactionId.trim()) {
-      toast.error("ট্রanzAKশন আইডি প্রয়োজন");
+      toast.error("ট্রানজ্যাকশন আইডি প্রয়োজন");
       return;
     }
 
@@ -198,42 +198,6 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
     }
   };
 
-  if (items.length === 0) {
-    return (
-      <section
-        id="checkout"
-        ref={sectionRef}
-        className="section-padding bg-background"
-      >
-        <div className="container-shop">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
-                Checkout
-              </h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                পণ্য কার্টে যোগ করে চেকআউট সম্পন্ন করুন
-              </p>
-            </div>
-          </div>
-          <div className="bg-background min-h-[60vh] flex items-center justify-center py-16">
-            <div className="container-shop max-w-lg text-center px-4">
-              <div className="w-20 h-20 mx-auto mb-6 flex items-center justify-center rounded-3xl bg-secondary/80 border border-border/80 shadow-xs">
-                <ShoppingBag className="h-10 w-10 text-muted-foreground/60" />
-              </div>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground mb-2">
-                Your Cart is Empty
-              </h1>
-              <p className="text-sm text-muted-foreground mb-6">
-                Please add items to your cart before proceeding to checkout.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
   return (
     <section
       id="checkout"
@@ -247,7 +211,7 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
               Checkout & Payment
             </h2>
             <p className="text-sm text-muted-foreground mt-1">
- ডেলিভারি ঠিকানা এবং পেমেন্ট পদ্ধতি বেছে নিন অর্ডার সম্পন্ন করার জন্য
+              ডেলিভারি ঠিকানা এবং পেমেন্ট পদ্ধতি বেছে নিন অর্ডার সম্পন্ন করার জন্য
             </p>
           </div>
         </div>
@@ -265,7 +229,7 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
                       <User className="h-4 w-4 text-accent" />
                       <span>Delivery Information</span>
                     </h2>
-                    <p className="text-xs text-muted-foreground">ডেলিভারি ঠিকানার詳細 তথ্য দিন</p>
+                    <p className="text-xs text-muted-foreground">ডেলিভারি ঠিকানার তথ্য দিন</p>
                   </div>
                 </div>
                 <div className="space-y-4 pt-1">
@@ -350,11 +314,10 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
                       return (
                         <label
                           key={method.id}
-                          className={`relative flex items-center justify-between p-4 rounded-xl border cursor-pointer transition-all ${
-                            isSelected
+                          className={`relative flex items-center justify-between p-4 rounded-xl border cursor-pointer transition-all ${isSelected
                               ? "border-accent bg-accent/5 shadow-2xs"
                               : "border-border/80 hover:border-accent/40 bg-background"
-                          }`}
+                            }`}
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <input
@@ -410,11 +373,10 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
                       return (
                         <div key={pm.id} className="space-y-2">
                           <label
-                            className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
-                              isSelected
+                            className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${isSelected
                                 ? "border-accent bg-accent/5 shadow-2xs"
                                 : "border-border/80 hover:border-accent/40 bg-background"
-                            }`}
+                              }`}
                           >
                             <input
                               type="radio"
@@ -474,32 +436,39 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
                 </div>
 
                 <div className="space-y-3 max-h-64 overflow-y-auto pr-1 scrollbar-thin">
-                  {items.map((item) => {
-                    const price = item.salePrice ?? item.price;
-                    return (
-                      <div key={item.id} className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl overflow-hidden bg-secondary shrink-0 relative border border-border/60">
-                          <Image
-                            src={item.image}
-                            alt={item.name}
-                            fill
-                            className="object-cover"
-                          />
+                  {items.length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <p className="text-sm font-medium">Cart is empty</p>
+                      <p className="text-xs mt-1">Add products from home page to see them here</p>
+                    </div>
+                  ) : (
+                    items.map((item) => {
+                      const price = item.salePrice ?? item.price;
+                      return (
+                        <div key={item.id} className="flex items-center gap-3">
+                          <div className="w-12 h-12 rounded-xl overflow-hidden bg-secondary shrink-0 relative border border-border/60">
+                            <Image
+                              src={item.image}
+                              alt={item.name}
+                              fill
+                              className="object-cover"
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-bold text-foreground line-clamp-1">
+                              {item.name}
+                            </p>
+                            <p className="text-[11px] text-muted-foreground font-medium">
+                              Qty: {item.quantity} × {formatCurrency(price)}
+                            </p>
+                          </div>
+                          <span className="text-xs font-bold text-foreground shrink-0">
+                            {formatCurrency(price * item.quantity)}
+                          </span>
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs font-bold text-foreground line-clamp-1">
-                            {item.name}
-                          </p>
-                          <p className="text-[11px] text-muted-foreground font-medium">
-                            Qty: {item.quantity} × {formatCurrency(price)}
-                          </p>
-                        </div>
-                        <span className="text-xs font-bold text-foreground shrink-0">
-                          {formatCurrency(price * item.quantity)}
-                        </span>
-                      </div>
-                    );
-                  })}
+                      );
+                    })
+                  )}
                 </div>
 
                 <hr className="border-border/60" />

@@ -65,21 +65,19 @@ export function Header() {
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-foreground/80">
             <Link
               href="/"
-              className={`px-2 py-1.5 rounded-md transition-colors ${
-                pathname === "/"
-                  ? "bg-accent text-accent-foreground font-bold"
-                  : "hover:text-foreground hover:bg-secondary/40"
-              }`}
+              className={`px-2 py-1.5 rounded-md transition-colors ${pathname === "/"
+                ? "bg-accent text-accent-foreground font-bold"
+                : "hover:text-foreground hover:bg-secondary/40"
+                }`}
             >
               Home
             </Link>
             <Link
               href="/shop"
-              className={`px-2 py-1.5 rounded-md transition-colors ${
-                pathname === "/shop"
-                  ? "bg-accent text-accent-foreground font-bold"
-                  : "hover:text-foreground hover:bg-secondary/40"
-              }`}
+              className={`px-2 py-1.5 rounded-md transition-colors ${pathname === "/shop"
+                ? "bg-accent text-accent-foreground font-bold"
+                : "hover:text-foreground hover:bg-secondary/40"
+                }`}
             >
               Shop
             </Link>
@@ -111,7 +109,7 @@ export function Header() {
           {/* Right Actions */}
           <div className="flex items-center gap-3">
             {/* WhatsApp */}
-            {whatsappNumber && (
+            {/* {whatsappNumber && (
               <a
                 href={`https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}`}
                 target="_blank"
@@ -129,7 +127,7 @@ export function Header() {
                   />
                 </svg>
               </a>
-            )}
+            )} */}
 
             {/* Cart */}
             <Link
@@ -148,10 +146,10 @@ export function Header() {
             {/* Admin / Login */}
             {user ? (
               <Link
-                href="/admin"
-                className="bg-accent text-accent-foreground px-4 py-2 rounded-xl font-extrabold text-xs uppercase tracking-wider hover:bg-accent/90 transition-colors whitespace-nowrap"
+                href="/shop"
+                className="bg-accent text-accent-foreground px-4 py-3.5 rounded-xl font-extrabold text-xs uppercase tracking-wider hover:bg-accent/90 transition-colors whitespace-nowrap"
               >
-                Admin Panel
+                Shop
               </Link>
             ) : (
               <Link

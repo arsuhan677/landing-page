@@ -485,8 +485,8 @@ export const useSliderSlides = (activeOnly = true, initialData?: SliderSlide[]) 
       return data as SliderSlide[];
     },
     initialData,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    staleTime: activeOnly ? 0 : 5 * 60 * 1000,
+    gcTime: activeOnly ? 1000 : 10 * 60 * 1000,
   });
 };
 
