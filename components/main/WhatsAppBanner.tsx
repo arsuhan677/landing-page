@@ -45,8 +45,8 @@ export function WhatsAppBanner({ className }: { className?: string }) {
   const autoMessage = storeSettings?.whatsapp_banner_message || "";
 
   const cleanNumber = number.replace(/[^0-9]/g, "");
-  const waUrl = cleanNumber 
-    ? `https://wa.me/${cleanNumber}${autoMessage ? `?text=${encodeURIComponent(autoMessage)}` : ""}` 
+  const waUrl = cleanNumber
+    ? `https://wa.me/${cleanNumber}${autoMessage ? `?text=${encodeURIComponent(autoMessage)}` : ""}`
     : undefined;
 
   return (
