@@ -6,9 +6,9 @@ import { Input } from "@/components/ui/input";
 import { useCart } from "@/contexts/CartContext";
 import { useCheckoutProduct } from "@/contexts/CheckoutProductContext";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
-import { useAuth } from "@/hooks/useAuth";
 import { useCreateOrder } from "@/hooks/useOrders";
 import { usePaymentMethods } from "@/hooks/usePaymentMethods";
+import { trackPurchase } from "@/lib/facebook-pixel";
 import { useShippingMethods } from "@/hooks/useShippingMethods";
 import {
   ArrowRight,
@@ -43,7 +43,7 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
   const { items, subtotal, addItem, clearCart, updateQuantity } = useCart();
   const { checkoutProduct, setCheckoutProduct, clearCheckoutProduct } = useCheckoutProduct();
   const { user } = useAuth();
-  const { t, formatCurrency } = useSiteSettings();
+  const { t, formatCurrency, settings } = useSiteSettings();
   const createOrder = useCreateOrder();
   const { data: shippingMethods = [], isLoading: isLoadingMethods } =
     useShippingMethods(true);
@@ -198,6 +198,22 @@ export function CheckoutSection({ prefillProduct }: CheckoutSectionProps) {
       });
 
       if (orderResult?.id) {
+        trackPurchase({
+          orderId: orderNumber,
+          value: total,
+          currency: settings.currency_code,
+          contents: activeItems.map((item) => ({
+            id:
+              item.productId ||
+              (item.id.includes("-") && item.variantId
+                ? item.id.replace(`-${item.variantId}`, "")
+                : item.id),
+            quantity: item.quantity,
+            item_price: item.salePrice ?? item.price,
+          })),
+          phone: formData.phone,
+        });
+
         clearCart();
         clearCheckoutProduct();
         router.push(`/order-success?orderId=${orderNumber}`);

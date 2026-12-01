@@ -6,6 +6,7 @@ import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useLandingPage } from "@/hooks/useLandingPages";
 import { useCreateOrder } from "@/hooks/useOrders";
+import { trackPurchase } from "@/lib/facebook-pixel";
 import { usePaymentMethods } from "@/hooks/usePaymentMethods";
 import { useShippingMethods } from "@/hooks/useShippingMethods";
 import { Product, useReviews } from "@/hooks/useShopData";
@@ -159,7 +160,7 @@ export default function LandingPageView({ slug }: { slug?: string }) {
         : null;
 
     try {
-      await createOrder.mutateAsync({
+      const orderResult = await createOrder.mutateAsync({
         order: {
           order_number: orderNumber,
           user_id: user?.id || null,
@@ -195,6 +196,22 @@ export default function LandingPageView({ slug }: { slug?: string }) {
           },
         ],
       });
+
+      trackPurchase({
+        orderId: orderNumber,
+        value: total,
+        currency: settings.currency_code,
+        contents: [
+          {
+            id: selectedProduct.id,
+            quantity,
+            item_price: effectivePrice,
+          },
+        ],
+        phone: formData.phone,
+        email: formData.email || undefined,
+      });
+
       router.push(`/order-success?orderId=${orderNumber}`);
     } catch (error) {
       // handled by mutation
