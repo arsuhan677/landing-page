@@ -117,13 +117,14 @@ export default function AdminSettings() {
         data: { session },
       } = await supabase.auth.getSession();
       if (!session) return;
-      const response = await supabase.functions.invoke("manage-capi-token", {
-        method: "GET",
+      const response = await fetch("/api/manage-capi-token", {
+        headers: { Authorization: `Bearer ${session.access_token}` },
       });
-      if (response.data) {
-        setHasCapiToken(response.data.has_token || false);
-        setCapiTokenMasked(response.data.masked || null);
-        setTokenLastUpdated(response.data.updated_at || null);
+      const data = await response.json();
+      if (response.ok && data) {
+        setHasCapiToken(data.has_token || false);
+        setCapiTokenMasked(data.masked || null);
+        setTokenLastUpdated(data.updated_at || null);
       }
     } catch {
       // Silently fail
@@ -299,19 +300,32 @@ export default function AdminSettings() {
     }
     setIsSavingToken(true);
     try {
-      const response = await supabase.functions.invoke("manage-capi-token", {
-        body: { access_token: capiToken.trim() },
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session) {
+        toast.error("Not authenticated");
+        return;
+      }
+      const response = await fetch("/api/manage-capi-token", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ access_token: capiToken.trim() }),
       });
-      if (response.data?.success) {
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data?.success) {
         toast.success("Access token saved securely");
         setCapiToken("");
         setShowTokenInput(false);
         await fetchTokenStatus();
       } else {
-        toast.error(response.data?.error || "Failed to save token");
+        toast.error(data?.error || "Failed to save token");
       }
-    } catch {
-      toast.error("Failed to save access token");
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to save access token");
     } finally {
       setIsSavingToken(false);
     }
