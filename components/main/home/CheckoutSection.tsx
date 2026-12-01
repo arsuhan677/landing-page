@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { useCart } from "@/contexts/CartContext";
 import { useCheckoutProduct } from "@/contexts/CheckoutProductContext";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
+import { useAuth } from "@/hooks/useAuth";
 import { useCreateOrder } from "@/hooks/useOrders";
 import { usePaymentMethods } from "@/hooks/usePaymentMethods";
 import { trackPurchase } from "@/lib/facebook-pixel";
