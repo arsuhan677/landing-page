@@ -110,11 +110,6 @@ export default function AdminOrders() {
   const handleStatusChange = async (orderId: string, newStatus: string) => {
     const order = orders.find((o) => o.id === orderId);
     await updateStatus.mutateAsync({ id: orderId, status: newStatus as any });
-
-    // Send Purchase event when status changes to confirmed
-    if (newStatus === "confirmed" && order && !order.fb_purchase_sent) {
-      sendPurchaseEvent(order);
-    }
   };
 
   const sendPurchaseEvent = async (order: any) => {

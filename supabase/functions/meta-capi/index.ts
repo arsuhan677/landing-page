@@ -113,8 +113,10 @@ Deno.serve(async (req) => {
       custom_data: customData,
     }],
   };
-  if (settings.fb_capi_test_event_code || body.test_mode) {
-    payload.test_event_code = settings.fb_capi_test_event_code || body.test_event_code;
+  if (settings.fb_capi_test_event_code) {
+    payload.test_event_code = settings.fb_capi_test_event_code;
+  } else if (body.test_mode && body.test_event_code) {
+    payload.test_event_code = body.test_event_code;
   }
   payload.access_token = token;
 
@@ -130,6 +132,9 @@ Deno.serve(async (req) => {
       error_subcode: e.error_subcode,
       fbtrace_id: e.fbtrace_id,
     }), { status: res.status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  }
+  if (eventName === "Purchase" && order) {
+    await admin.from("orders").update({ fb_purchase_sent: true }).eq("id", order.id);
   }
   return new Response(JSON.stringify({ success: true, ...json }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
 });

@@ -75,9 +75,6 @@ export default function AdminOrderDetails() {
   const handleStatusChange = async (newStatus: string) => {
     if (!order) return;
     await updateStatus.mutateAsync({ id: order.id, status: newStatus as any });
-    if (newStatus === "confirmed" && !order.fb_purchase_sent) {
-      sendPurchaseEvent();
-    }
     refetch();
   };
 

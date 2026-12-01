@@ -15,7 +15,7 @@ import { Coupon, useIncrementCouponUsage } from "@/hooks/useCoupons";
 import { useCreateOrder } from "@/hooks/useOrders";
 import { usePaymentMethods } from "@/hooks/usePaymentMethods";
 import { useShippingMethods } from "@/hooks/useShippingMethods";
-import { trackInitiateCheckout } from "@/lib/facebook-pixel";
+import { trackInitiateCheckout, trackPurchase } from "@/lib/facebook-pixel";
 import {
   ArrowRight,
   Check,
@@ -275,8 +275,24 @@ export default function CheckoutPage() {
       if (appliedCoupon) {
         incrementCouponUsage.mutate(appliedCoupon.id);
       }
-
       clearCart();
+
+      trackPurchase({
+        orderId: orderNumber,
+        value: total,
+        currency: settings.currency_code,
+        contents: items.map((item) => ({
+          id:
+            item.productId ||
+            (item.id.includes("-") && item.variantId
+              ? item.id.replace(`-${item.variantId}`, "")
+              : item.id),
+          quantity: item.quantity,
+          item_price: item.salePrice ?? item.price,
+        })),
+        phone: formData.phone,
+      });
+
       router.push(`/order-success?orderId=${orderNumber}`);
     } catch (error) {
       // Error is handled by mutation

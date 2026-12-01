@@ -282,7 +282,7 @@ export function trackPurchase(params: {
       num_items: params.contents.reduce((sum, c) => sum + c.quantity, 0),
     },
     {
-      eventId: params.orderId, // Use order ID for stable dedup
+      eventId: `purchase_${params.orderId}`, // Use order ID for stable dedup
       userData: {
         em: params.email || undefined,
         ph: params.phone || undefined,
