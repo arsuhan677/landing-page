@@ -367,7 +367,7 @@ export default function AdminSettings() {
         success: result.success,
         message: result.success
           ? "Test event sent successfully!"
-          : result.error || "Failed",
+          : String(result.error || "Failed"),
       });
       if (result.success) {
         toast.success("CAPI test event sent!");

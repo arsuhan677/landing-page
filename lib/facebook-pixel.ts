@@ -350,14 +350,24 @@ export async function testCapiEvent(): Promise<{
     });
 
     if (error) {
-      return { success: false, error: error.message };
+      let msg = error.message;
+      try {
+        const ctx = (error as any).context;
+        if (ctx && typeof ctx.json === "function") {
+          const body = await ctx.json();
+          msg = body?.error || body?.message || msg;
+        }
+      } catch {}
+      return { success: false, error: String(msg) };
     }
 
     if (data?.skipped) {
       return { success: false, error: `Skipped: ${data.reason}` };
     }
 
-    return { success: data?.success || false, error: data?.error };
+    const err = data?.error;
+    const errStr = typeof err === "string" ? err : err?.error_user_msg || err?.message || (err ? JSON.stringify(err) : undefined);
+    return { success: data?.success || false, error: errStr };
   } catch (err: any) {
     return { success: false, error: err.message || "Unknown error" };
   }
